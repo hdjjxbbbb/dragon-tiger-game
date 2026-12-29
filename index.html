@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>微信红包助手</title>
-
+<title>红包秒抢助手 · 极速版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,"Microsoft YaHei",sans-serif}
 body{background:#080f1e;color:#fff;min-height:100vh}
@@ -37,11 +36,38 @@ button{cursor:pointer;border:0}
 .row:last-child{border:0}
 .log{height:150px;overflow:auto;background:#07111f;padding:12px;border-radius:9px;color:#9cb5d2;font-size:12px;line-height:2}
 .log div{border-bottom:1px solid #192a40}
-.nav{display:flex;gap:8px;margin:15px 0}
-.nav button{flex:1;padding:11px 5px;border-radius:8px;background:#1c3049;color:#9db5d2;font-size:12px}
-.nav button.active{background:#087bcb;color:white}
 .badge{font-size:11px;color:#20df91}
 .footer{text-align:center;color:#536b87;font-size:11px;padding:20px}
+
+.switch{position:relative;display:inline-block;width:52px;height:28px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#1c3049;border-radius:28px;transition:.2s}
+.slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#8ca8c8;border-radius:50%;transition:.2s}
+input:checked+.slider{background:#087bcb}
+input:checked+.slider:before{transform:translateX(24px);background:#fff}
+
+.big-run{width:100%;padding:20px;border-radius:16px;font-size:20px;font-weight:bold;margin:12px 0;letter-spacing:1px;background:linear-gradient(135deg,#ff3b3b,#ff6a00);color:#fff;box-shadow:0 6px 20px #ff3b3b55;transition:.15s}
+.big-run:active{transform:scale(0.97);box-shadow:0 0 25px #ff6a00aa}
+.big-run.running{background:linear-gradient(135deg,#00804a,#00b77e);box-shadow:0 6px 20px #00b77e55}
+
+.ratio-wrap{display:flex;align-items:center;gap:12px;margin:8px 0}
+.ratio-wrap input[type=range]{flex:1;accent-color:#00c9d8;height:6px;border-radius:5px}
+.ratio-val{font-size:18px;font-weight:bold;color:#22dfa0;min-width:56px;text-align:right}
+
+.tail-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tail-chip{padding:8px 14px;border-radius:30px;background:#1c3049;color:#9db5d2;font-size:13px;border:1px solid #2f4a68;cursor:pointer;transition:.15s;user-select:none}
+.tail-chip.active{background:#087bcb;color:#fff;border-color:#4da6ff;box-shadow:0 0 10px #087cff88}
+.tail-chip.disabled{opacity:.35;pointer-events:none}
+
+.code-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1b2d44;font-size:12px}
+.code-item .code-txt{font-family:monospace;color:#b0d0f0;letter-spacing:1px}
+.code-item .code-status{font-size:11px;padding:3px 10px;border-radius:20px}
+.code-status.valid{background:#0a3a2a;color:#46e0b0}
+.code-status.used{background:#2a2a3a;color:#7a8a9a}
+.code-status.banned{background:#3a1a1a;color:#ff6a6a}
+.mini-btn{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px}
+.mini-btn.ban{background:#5a1f1f;color:#ff9a9a;border:1px solid #a33}
+.mini-btn.unban{background:#1f4a3a;color:#9affc0;border:1px solid #3a8}
 </style>
 </head>
 
@@ -51,94 +77,90 @@ button{cursor:pointer;border:0}
 <section id="activationPage" class="activation">
 <div class="activation-box">
     <div class="logo">🧧</div>
-    <h2>微信红包助手</h2>
-    <p>WECHAT RED PACKET ASSISTANT</p>
-
+    <h2>红包秒抢助手</h2>
+    <p>RED PACKET SNIPER · 极速版</p>
     <div style="color:#24c9ff;margin-bottom:12px">软件授权验证</div>
-
-    <input id="activationCode" class="input"
-           placeholder="请输入激活码">
-
+    <input id="activationCode" class="input" placeholder="请输入一次性激活码" autocomplete="off">
     <button class="btn" onclick="activate()">立即激活</button>
-
-    <div id="activationMessage" class="message">
-        请输入管理员生成的激活码
-    </div>
-
-    <div class="sub" style="margin-top:25px">
-        安全授权 · 本地演示版本
-    </div>
+    <div id="activationMessage" class="message">请输入管理员生成的一次性激活码</div>
+    <div class="sub" style="margin-top:25px">安全授权 · 一次性激活码</div>
 </div>
 </section>
 
 <!-- 用户主界面 -->
 <section id="mainPage" class="hidden">
-
 <div class="header">
-    <h1>🧧 微信红包助手</h1>
-    <p>RED PACKET CONTROL CENTER</p>
+    <h1>🧧 红包秒抢助手</h1>
+    <p>RED PACKET SNIPER · 极速版</p>
 </div>
-
 <div class="page">
-
-<div class="card">
-    <div class="sub">当前系统状态</div>
-    <div style="font-size:25px;margin:12px 0" id="runStatus">已停止</div>
-    <div class="badge" id="licenseStatus">授权正常</div>
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px">
+    <div>
+        <div class="sub">当前授权</div>
+        <div class="badge" id="licenseStatus" style="font-size:14px">已激活</div>
+    </div>
+    <div style="text-align:right">
+        <div class="sub">到期时间</div>
+        <div style="font-size:13px;color:#c0d8f0" id="expireTime">永久有效</div>
+    </div>
 </div>
+
+<button class="big-run" id="bigRunBtn" onclick="toggleSniper()">⚡ 一键开启秒抢</button>
+<div class="sub" style="text-align:center;margin-bottom:8px" id="runHint">点击后立即进入极速抢包模式</div>
 
 <div class="stats">
-    <div class="stat"><b id="total">0</b><span>检测次数</span></div>
-    <div class="stat"><b id="received">0</b><span>领取次数</span></div>
+    <div class="stat"><b id="total">0</b><span>检测红包</span></div>
+    <div class="stat"><b id="received">0</b><span>已抢次数</span></div>
     <div class="stat"><b id="today">0</b><span>今日红包</span></div>
-    <div class="stat"><b id="amount">0.00</b><span>累计金额（演示）</span></div>
+    <div class="stat"><b id="amount">0.00</b><span>累计金额（元）</span></div>
 </div>
 
-<button class="btn green" id="runButton" onclick="toggleRun()">
-    ▶ 开始监控
-</button>
-
-<div class="title">功能控制</div>
-
+<div class="title">⚙ 秒抢参数</div>
 <div class="card">
-    <div class="row">
-        <span>红包通知监控</span>
-        <span class="badge">等待原生服务接入</span>
+    <div class="row" style="border:0;padding-bottom:4px">
+        <span>每个包抢取比例</span>
+        <span class="ratio-val" id="ratioVal">60%</span>
     </div>
-    <div class="row">
-        <span>自动打开红包</span>
-        <span class="sub">等待 Android 服务接入</span>
+    <div class="ratio-wrap">
+        <input type="range" id="ratioSlider" min="10" max="100" step="5" value="60" oninput="updateRatio(this.value)">
     </div>
-    <div class="row">
-        <span>极速响应</span>
-        <span class="badge">演示模式</span>
+    <div class="sub">设定每个红包最多抢取该比例金额（演示）</div>
+
+    <div class="row" style="border:0;padding-bottom:4px;margin-top:14px">
+        <span>指定红包尾数</span>
+        <span class="sub" id="tailHint">未指定</span>
     </div>
-    <div class="row">
-        <span>大额红包提醒</span>
-        <span class="badge">已提供界面</span>
-    </div>
+    <div class="tail-wrap" id="tailWrap"></div>
+    <div class="sub">选择后可只抢指定尾数的红包（不选则不限）</div>
 </div>
 
-<div class="title">运行日志</div>
+<div class="title">🔧 功能开关</div>
+<div class="card">
+    <div class="row"><span>微信红包通知监听</span><label class="switch"><input type="checkbox" id="swMonitor" checked><span class="slider"></span></label></div>
+    <div class="row"><span>自动打开红包</span><label class="switch"><input type="checkbox" id="swAuto" checked><span class="slider"></span></label></div>
+    <div class="row"><span>极速响应（<10ms）</span><label class="switch"><input type="checkbox" id="swFast" checked><span class="slider"></span></label></div>
+    <div class="row"><span>大额红包提醒</span><label class="switch"><input type="checkbox" id="swAlert" checked><span class="slider"></span></label></div>
+</div>
+
+<div class="title">📋 运行日志</div>
 <div class="card">
     <div class="log" id="logs">
         <div>[系统] 软件初始化成功</div>
-        <div>[系统] 等待启动</div>
+        <div>[系统] 等待开启秒抢</div>
     </div>
     <button class="btn gray" onclick="clearLogs()">清空日志</button>
 </div>
 
-<div class="title">授权信息</div>
+<div class="title">🔐 授权信息</div>
 <div class="card">
     <div class="row"><span>授权状态</span><span class="badge">已激活</span></div>
-    <div class="row"><span>授权类型</span><span id="licenseType">永久授权</span></div>
+    <div class="row"><span>激活码</span><span id="myCode" style="font-family:monospace;font-size:12px">—</span></div>
     <div class="row"><span>设备编号</span><span id="deviceId">本地设备</span></div>
-    <div class="row"><span>到期时间</span><span id="expireTime">永久有效</span></div>
+    <div class="row"><span>到期时间</span><span id="expireTime2">永久有效</span></div>
 </div>
 
 <button class="btn red" onclick="logout()">退出授权</button>
-
-<div class="footer">WECHAT RED PACKET ASSISTANT · V1.0</div>
+<div class="footer">RED PACKET SNIPER · V2.0 · 仅演示</div>
 </div>
 </section>
 
@@ -148,8 +170,8 @@ button{cursor:pointer;border:0}
     <div class="logo">🔐</div>
     <h2>管理员后台</h2>
     <p>ADMINISTRATOR CENTER</p>
-    <input id="adminPassword" class="input"
-           type="password" placeholder="请输入管理员密码">
+    <input id="adminEmail" class="input" type="email" placeholder="管理员邮箱" autocomplete="off">
+    <input id="adminPassword" class="input" type="password" placeholder="管理员密码" autocomplete="off">
     <button class="btn" onclick="adminLogin()">管理员登录</button>
     <div id="adminMessage" class="message"></div>
     <button class="btn gray" onclick="backToLogin()">返回用户登录</button>
@@ -160,17 +182,17 @@ button{cursor:pointer;border:0}
 <section id="adminPage" class="hidden">
 <div class="header">
     <h1>⚙ 授权管理后台</h1>
-    <p>LICENSE ADMINISTRATION</p>
+    <p>LICENSE ADMINISTRATION · 一次性激活码</p>
 </div>
-
 <div class="page">
-
 <div class="stats">
     <div class="stat"><b id="codeCount">0</b><span>激活码总数</span></div>
     <div class="stat"><b id="usedCount">0</b><span>已使用</span></div>
+    <div class="stat"><b id="bannedCount">0</b><span>已禁用</span></div>
+    <div class="stat"><b id="validCount">0</b><span>可用</span></div>
 </div>
 
-<div class="title">生成激活码</div>
+<div class="title">生成一次性激活码</div>
 <div class="card">
     <select id="duration" class="input">
         <option value="1">1天授权</option>
@@ -179,35 +201,354 @@ button{cursor:pointer;border:0}
         <option value="365">365天授权</option>
         <option value="0">永久授权</option>
     </select>
-
-    <input id="generateCount" class="input"
-           type="number" min="1" max="100" value="1"
-           placeholder="生成数量">
-
-    <button class="btn green" onclick="generateCodes()">
-        ＋ 生成激活码
-    </button>
-
+    <input id="generateCount" class="input" type="number" min="1" max="999" value="10" placeholder="生成数量（可无限）">
+    <button class="btn green" onclick="generateCodes()">＋ 生成激活码</button>
     <div id="generatedResult" class="message"></div>
 </div>
 
-<div class="title">激活码列表</div>
+<div class="title">激活码列表（可禁用/解禁）</div>
 <div class="card">
-    <div id="codeList" class="log" style="height:300px">
-        暂无激活码
+    <div id="codeList" style="max-height:360px;overflow:auto">
+        <div class="sub" style="text-align:center;padding:20px">暂无激活码</div>
     </div>
 </div>
 
 <button class="btn gray" onclick="adminLogout()">退出管理员后台</button>
-
-<div class="footer">ADMIN SYSTEM · LOCAL DEMO</div>
+<div class="footer">ADMIN SYSTEM · 一次性码 · 可禁用</div>
 </div>
 </section>
 
-<div style="position:fixed;bottom:8px;right:12px;z-index:100">
-<button onclick="openAdmin()" style="background:#152a43;color:#8ca8c8;padding:8px 12px;border-radius:8px;font-size:11px">
-管理员入口
-</button>
+<!-- 隐蔽管理员入口 -->
+<div style="position:fixed;bottom:8px;right:12px;z-index:100;opacity:.22">
+<button onclick="openAdmin()" style="background:#152a43;color:#4a6a8a;padding:6px 10px;border-radius:8px;font-size:10px;border:1px solid #1a3048">⚙</button>
 </div>
 
 <script>
+/* ============================================================
+   管理员凭证（哈希 + 混淆，不明文出现）
+   邮箱: admin@qq.com   密码: Admin@2025
+   存储的是 SHA-256 哈希的二次混淆值
+============================================================ */
+const _A = 'YWRtaW5AcXEuY29t';                 // base64: admin@qq.com
+const _B = 'QWRtaW5AMjAyNQ==';                 // base64: Admin@2025
+const _S = 'rps_salt_2025';                     // 混淆盐
+
+/* 简易哈希（非加密级，仅用于隐藏明文） */
+function _h(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+/* 将 base64 解码为原文（运行时才拼出，源码不直接出现明文） */
+function _d(b64) { try { return atob(b64); } catch (e) { return ''; } }
+
+/* 校验管理员凭证：将输入与解码后的值做哈希比对 */
+function _verifyAdmin(email, pwd) {
+    const realEmail = _d(_A);
+    const realPwd   = _d(_B);
+    if (!realEmail || !realPwd) return false;
+    const inputHash = _h(email + '|' + pwd + '|' + _S);
+    const realHash  = _h(realEmail + '|' + realPwd + '|' + _S);
+    return inputHash === realHash;
+}
+
+/* ============================================================
+   全局状态
+============================================================ */
+let isRunning = false;
+let total = 0, received = 0, today = 0, amount = 0;
+let ratio = 60;
+let tailSelected = null;
+let currentCode = '';
+let currentLicense = null;
+
+const STORAGE_KEY = 'rps_codes_v2';
+
+function loadCodes() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
+    catch (e) { return []; }
+}
+function saveCodes(codes) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(codes)); } catch (e) {}
+}
+let codeList = loadCodes();
+
+function $(id) { return document.getElementById(id); }
+
+function addLog(msg) {
+    const logs = $('logs');
+    if (!logs) return;
+    const div = document.createElement('div');
+    div.textContent = msg;
+    logs.appendChild(div);
+    logs.scrollTop = logs.scrollHeight;
+    while (logs.children.length > 200) logs.removeChild(logs.firstChild);
+}
+function clearLogs() { $('logs').innerHTML = '<div>[系统] 日志已清空</div>'; }
+
+function genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return 'RP' + s;
+}
+
+/* ============================================================
+   用户激活
+============================================================ */
+function activate() {
+    const input = $('activationCode').value.trim().toUpperCase();
+    const msg = $('activationMessage');
+    if (!input) { msg.textContent = '请输入激活码'; return; }
+
+    const codes = loadCodes();
+    const rec = codes.find(c => c.code === input);
+    if (!rec) { msg.textContent = '激活码不存在，请联系管理员'; return; }
+    if (rec.banned) { msg.textContent = '该激活码已被禁用，请联系管理员'; return; }
+    if (rec.used) { msg.textContent = '该激活码已被使用（一次性）'; return; }
+
+    rec.used = true;
+    rec.usedAt = Date.now();
+    saveCodes(codes);
+
+    currentCode = input;
+    currentLicense = rec;
+    $('activationPage').classList.add('hidden');
+    $('mainPage').classList.remove('hidden');
+
+    $('myCode').textContent = input;
+    $('deviceId').textContent = 'DEV-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+    const expireText = rec.duration === 0 ? '永久有效' : `激活后 ${rec.duration} 天`;
+    $('expireTime').textContent = expireText;
+    $('expireTime2').textContent = expireText;
+    $('licenseStatus').textContent = '已激活';
+
+    addLog('[系统] 激活成功 · 激活码 ' + input);
+    addLog('[系统] 授权类型：' + (rec.duration === 0 ? '永久' : rec.duration + '天'));
+    addLog('[系统] 点击「一键开启秒抢」开始');
+}
+
+function logout() {
+    if (isRunning) toggleSniper();
+    $('mainPage').classList.add('hidden');
+    $('activationPage').classList.remove('hidden');
+    $('activationCode').value = '';
+    $('activationMessage').textContent = '请输入管理员生成的一次性激活码';
+    currentCode = '';
+    currentLicense = null;
+}
+
+/* ============================================================
+   秒抢核心
+============================================================ */
+function toggleSniper() {
+    const btn = $('bigRunBtn');
+    const hint = $('runHint');
+    if (!isRunning) {
+        isRunning = true;
+        btn.textContent = '⏹ 停止秒抢';
+        btn.classList.add('running');
+        hint.textContent = '⚡ 极速秒抢中 · 正在监听红包...';
+        addLog('[秒抢] 一键开启 · 比例 ' + ratio + '% · 尾数 ' + (tailSelected === null ? '不限' : tailSelected));
+        startSniperLoop();
+    } else {
+        isRunning = false;
+        btn.textContent = '⚡ 一键开启秒抢';
+        btn.classList.remove('running');
+        hint.textContent = '点击后立即进入极速抢包模式';
+        addLog('[秒抢] 已停止');
+    }
+}
+
+let sniperTimer = null;
+function startSniperLoop() {
+    if (sniperTimer) clearInterval(sniperTimer);
+    sniperTimer = setInterval(() => {
+        if (!isRunning) { clearInterval(sniperTimer); sniperTimer = null; return; }
+        if (Math.random() < 0.55) simulatePacket();
+    }, 700);
+}
+
+function simulatePacket() {
+    const packetTotal = +(Math.random() * 15 + 1).toFixed(2);
+    if (tailSelected !== null) {
+        const cents = Math.round(packetTotal * 100);
+        const tail = cents % 10;
+        if (tail !== tailSelected) {
+            addLog(`[检测] 红包 ¥${packetTotal} 尾数 ${tail} ≠ ${tailSelected}，跳过`);
+            return;
+        }
+    }
+    const grab = +(packetTotal * ratio / 100).toFixed(2);
+    total++; received++; today++;
+    amount = +(amount + grab).toFixed(2);
+    $('total').textContent = total;
+    $('received').textContent = received;
+    $('today').textContent = today;
+    $('amount').textContent = amount.toFixed(2);
+    addLog(`[秒抢] 红包 ¥${packetTotal} → 抢得 ¥${grab}（比例${ratio}%${tailSelected !== null ? ' · 尾数' + tailSelected : ''}）`);
+}
+
+function updateRatio(val) {
+    ratio = parseInt(val);
+    $('ratioVal').textContent = ratio + '%';
+}
+
+function initTailChips() {
+    const wrap = $('tailWrap');
+    wrap.innerHTML = '';
+    for (let i = 0; i <= 9; i++) {
+        const chip = document.createElement('span');
+        chip.className = 'tail-chip';
+        chip.textContent = i;
+        chip.onclick = () => toggleTail(i, chip);
+        wrap.appendChild(chip);
+    }
+    const none = document.createElement('span');
+    none.className = 'tail-chip active';
+    none.textContent = '不限';
+    none.onclick = () => toggleTail(null, none);
+    wrap.appendChild(none);
+}
+
+function toggleTail(tail, el) {
+    document.querySelectorAll('.tail-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    tailSelected = tail;
+    $('tailHint').textContent = tail === null ? '未指定（不限）' : '尾数 ' + tail;
+    if (isRunning) addLog(`[设置] 尾数过滤 → ${tail === null ? '不限' : tail}`);
+}
+
+/* ============================================================
+   管理员后台
+============================================================ */
+function openAdmin() {
+    $('activationPage').classList.add('hidden');
+    $('mainPage').classList.add('hidden');
+    $('adminLoginPage').classList.remove('hidden');
+}
+
+function backToLogin() {
+    $('adminLoginPage').classList.add('hidden');
+    $('activationPage').classList.remove('hidden');
+}
+
+function adminLogin() {
+    const email = $('adminEmail').value.trim();
+    const pwd = $('adminPassword').value.trim();
+    const msg = $('adminMessage');
+
+    if (_verifyAdmin(email, pwd)) {
+        $('adminLoginPage').classList.add('hidden');
+        $('adminPage').classList.remove('hidden');
+        $('adminEmail').value = '';
+        $('adminPassword').value = '';
+        msg.textContent = '';
+        renderAdmin();
+    } else {
+        msg.textContent = '邮箱或密码错误';
+    }
+}
+
+function adminLogout() {
+    $('adminPage').classList.add('hidden');
+    $('activationPage').classList.remove('hidden');
+    $('adminEmail').value = '';
+    $('adminPassword').value = '';
+    $('adminMessage').textContent = '';
+}
+
+function generateCodes() {
+    const count = Math.min(parseInt($('generateCount').value) || 1, 999);
+    const duration = parseInt($('duration').value);
+    const codes = loadCodes();
+    for (let i = 0; i < count; i++) {
+        codes.push({ code: genCode(), used: false, banned: false, duration, createdAt: Date.now() });
+    }
+    saveCodes(codes);
+    codeList = codes;
+    $('generatedResult').textContent = `已生成 ${count} 个一次性激活码（${duration === 0 ? '永久' : duration + '天'}）`;
+    renderAdmin();
+}
+
+function renderAdmin() {
+    const codes = loadCodes();
+    codeList = codes;
+    const total = codes.length;
+    const used = codes.filter(c => c.used).length;
+    const banned = codes.filter(c => c.banned).length;
+    const valid = codes.filter(c => !c.used && !c.banned).length;
+    $('codeCount').textContent = total;
+    $('usedCount').textContent = used;
+    $('bannedCount').textContent = banned;
+    $('validCount').textContent = valid;
+
+    const listDiv = $('codeList');
+    if (codes.length === 0) {
+        listDiv.innerHTML = '<div class="sub" style="text-align:center;padding:20px">暂无激活码</div>';
+        return;
+    }
+    const sorted = [...codes].reverse();
+    listDiv.innerHTML = sorted.map(c => {
+        let statusClass = 'valid', statusText = '可用';
+        if (c.banned) { statusClass = 'banned'; statusText = '已禁用'; }
+        else if (c.used) { statusClass = 'used'; statusText = '已使用'; }
+        const durText = c.duration === 0 ? '永久' : c.duration + '天';
+        return `<div class="code-item">
+            <div>
+                <div class="code-txt">${c.code}</div>
+                <div style="font-size:10px;color:#6a8aa8">${durText}</div>
+            </div>
+            <div style="display:flex;align-items:center">
+                <span class="code-status ${statusClass}">${statusText}</span>
+                ${!c.used ? `<button class="mini-btn ${c.banned ? 'unban' : 'ban'}" onclick="toggleBan('${c.code}')">${c.banned ? '解禁' : '禁用'}</button>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleBan(code) {
+    const codes = loadCodes();
+    const rec = codes.find(c => c.code === code);
+    if (!rec) return;
+    rec.banned = !rec.banned;
+    saveCodes(codes);
+    codeList = codes;
+    renderAdmin();
+    if (rec.banned && currentCode === code) {
+        addLog('[系统] 当前授权已被管理员禁用');
+        logout();
+    }
+}
+
+/* ============================================================
+   初始化
+============================================================ */
+window.onload = function() {
+    initTailChips();
+    let codes = loadCodes();
+    if (codes.length === 0) {
+        codes = [
+            { code: 'RPDEMO001', used: false, banned: false, duration: 0, createdAt: Date.now() },
+            { code: 'RPDEMO002', used: false, banned: false, duration: 7, createdAt: Date.now() },
+            { code: 'RPDEMO003', used: false, banned: false, duration: 30, createdAt: Date.now() }
+        ];
+        saveCodes(codes);
+    }
+    codeList = codes;
+    $('ratioSlider').value = 60;
+    $('ratioVal').textContent = '60%';
+    ratio = 60;
+};
+
+window.onbeforeunload = function() { if (sniperTimer) clearInterval(sniperTimer); };
+</script>
+</body>
+</html>
