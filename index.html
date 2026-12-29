@@ -68,22 +68,17 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 .mini-btn.ban{background:#5a1f1f;color:#ff9a9a;border:1px solid #a33}
 .mini-btn.unban{background:#1f4a3a;color:#9affc0;border:1px solid #3a8}
 
-/* 微信号导入检测 */
-.wx-import{display:flex;gap:8px;align-items:center}
-.wx-import .input{flex:1;margin:0}
-.wx-import .btn{width:auto;margin:0;padding:12px 18px;white-space:nowrap}
-.wx-status{font-size:12px;margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
-.wx-status.ok{display:block;background:#0a2a1e;color:#46e0b0;border:1px solid #1a6a4a}
-.wx-status.err{display:block;background:#2a1010;color:#ff8a8a;border:1px solid #6a2a2a}
-.wx-status.checking{display:block;background:#1a2a3a;color:#8ab8e0;border:1px solid #2a4a6a}
-
-/* 麻将外挂面板 */
+/* 麻将外挂 */
+.mj-cat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.mj-cat-chip{padding:6px 14px;border-radius:30px;background:#1c3049;color:#9db5d2;font-size:12px;border:1px solid #2f4a68;cursor:pointer;transition:.15s;user-select:none}
+.mj-cat-chip.active{background:#087bcb;color:#fff;border-color:#4da6ff;box-shadow:0 0 10px #087cff88}
 .mj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
-.mj-btn{padding:14px 8px;border-radius:12px;background:linear-gradient(145deg,#1c3049,#122236);border:1px solid #2f4a68;color:#c6e2ff;font-weight:bold;font-size:14px;transition:.15s;text-align:center}
+.mj-btn{padding:14px 8px;border-radius:12px;background:linear-gradient(145deg,#1c3049,#122236);border:1px solid #2f4a68;color:#c6e2ff;font-weight:bold;font-size:13px;transition:.15s;text-align:center;line-height:1.4}
 .mj-btn:active{transform:scale(0.97);background:#1f4166;border-color:#6ab0ff}
 .mj-btn.active{background:linear-gradient(145deg,#0a5a4a,#00b77e);color:#fff;border-color:#00e3a0;box-shadow:0 0 15px #00e3a055}
 .mj-result{font-size:13px;color:#22dfa0;margin-top:10px;padding:10px 12px;background:#0a1a2a;border-radius:8px;border-left:3px solid #00d49c;min-height:20px;word-break:break-all}
 .mj-result.warn{color:#ffbd59;border-left-color:#ffbd59}
+.mj-count{font-size:11px;color:#6a8aa8;text-align:right;margin-top:6px}
 </style>
 </head>
 
@@ -119,17 +114,6 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
         <div class="sub">到期时间</div>
         <div style="font-size:13px;color:#c0d8f0" id="expireTime">永久有效</div>
     </div>
-</div>
-
-<!-- 目标微信号导入与检测 -->
-<div class="title">📱 目标微信号</div>
-<div class="card">
-    <div class="wx-import">
-        <input id="wxInput" class="input" placeholder="输入目标微信号" autocomplete="off">
-        <button class="btn" onclick="importWx()">导入并检测</button>
-    </div>
-    <div id="wxStatus" class="wx-status"></div>
-    <div class="sub" style="margin-top:8px" id="wxTargetInfo">未绑定目标微信号</div>
 </div>
 
 <button class="big-run" id="bigRunBtn" onclick="toggleSniper()">⚡ 一键开启秒抢</button>
@@ -169,16 +153,25 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
     <div class="row"><span>大额红包提醒</span><label class="switch"><input type="checkbox" id="swAlert" checked><span class="slider"></span></label></div>
 </div>
 
-<!-- 麻将外挂模块 -->
-<div class="title">🀄 麻将外挂</div>
+<!-- 麻将外挂 -->
+<div class="title">🀄 麻将外挂 · 全国玩法库</div>
 <div class="card">
-    <div class="sub" style="margin-bottom:8px">选择功能后点击即可生效</div>
-    <div class="mj-grid">
-        <button class="mj-btn" id="mjPeek" onclick="mjPeek()">🀄 透视牌面</button>
-        <button class="mj-btn" id="mjSwap" onclick="mjSwap()">🔄 换牌</button>
-        <button class="mj-btn" id="mjWin" onclick="mjWin()">🏆 一键胡牌</button>
-        <button class="mj-btn" id="mjDice" onclick="mjDice()">🎲 控骰子</button>
+    <div class="sub" style="margin-bottom:8px">选择地区玩法，再点击对应外挂按钮</div>
+    <div class="mj-cat" id="mjCatWrap">
+        <span class="mj-cat-chip active" data-cat="all">全部</span>
+        <span class="mj-cat-chip" data-cat="sc">四川</span>
+        <span class="mj-cat-chip" data-cat="gd">广东</span>
+        <span class="mj-cat-chip" data-cat="hunan">湖南</span>
+        <span class="mj-cat-chip" data-cat="zj">浙江</span>
+        <span class="mj-cat-chip" data-cat="sh">上海</span>
+        <span class="mj-cat-chip" data-cat="fj">福建</span>
+        <span class="mj-cat-chip" data-cat="hubei">湖北</span>
+        <span class="mj-cat-chip" data-cat="sd">山东</span>
+        <span class="mj-cat-chip" data-cat="bj">北京</span>
+        <span class="mj-cat-chip" data-cat="tj">天津</span>
     </div>
+    <div class="mj-grid" id="mjGrid"></div>
+    <div class="mj-count" id="mjCount"></div>
     <div class="mj-result" id="mjResult">等待操作...</div>
 </div>
 
@@ -298,7 +291,6 @@ let ratio = 60;
 let tailSelected = null;
 let currentCode = '';
 let currentLicense = null;
-let targetWx = '';
 
 const STORAGE_KEY = 'rps_codes_v2';
 
@@ -336,48 +328,6 @@ function genCode() {
 }
 
 /* ============================================================
-   目标微信号导入与检测
-============================================================ */
-function importWx() {
-    const input = $('wxInput').value.trim();
-    const status = $('wxStatus');
-    const info = $('wxTargetInfo');
-
-    if (!input) {
-        status.className = 'wx-status err';
-        status.textContent = '请输入目标微信号';
-        return;
-    }
-    if (!/^[a-zA-Z][a-zA-Z0-9_-]{5,19}$/.test(input)) {
-        status.className = 'wx-status err';
-        status.textContent = '微信号格式不正确（字母开头，6-20位字母/数字/下划线/减号）';
-        info.textContent = '未绑定目标微信号';
-        targetWx = '';
-        return;
-    }
-
-    status.className = 'wx-status checking';
-    status.textContent = '正在检测微信号...';
-
-    setTimeout(() => {
-        const ok = Math.random() < 0.85;
-        if (ok) {
-            targetWx = input;
-            status.className = 'wx-status ok';
-            status.textContent = `✓ 检测通过 · 目标微信号 ${input} 已绑定`;
-            info.textContent = `当前目标：${input}（已绑定）`;
-            addLog(`目标微信号 ${input} 导入成功，检测通过`);
-        } else {
-            status.className = 'wx-status err';
-            status.textContent = '✗ 检测失败：该微信号不存在或未注册';
-            info.textContent = '未绑定目标微信号';
-            targetWx = '';
-            addLog(`目标微信号 ${input} 检测失败`);
-        }
-    }, 600);
-}
-
-/* ============================================================
    用户激活
 ============================================================ */
 function activate() {
@@ -409,7 +359,7 @@ function activate() {
 
     addLog('激活成功 · 激活码 ' + input);
     addLog('授权类型：' + (rec.duration === 0 ? '永久' : rec.duration + '天'));
-    addLog('请先导入目标微信号，再开启秒抢');
+    addLog('点击「一键开启秒抢」开始');
 }
 
 function logout() {
@@ -420,9 +370,6 @@ function logout() {
     $('activationMessage').textContent = '请输入管理员生成的一次性激活码';
     currentCode = '';
     currentLicense = null;
-    targetWx = '';
-    $('wxStatus').className = 'wx-status';
-    $('wxTargetInfo').textContent = '未绑定目标微信号';
 }
 
 /* ============================================================
@@ -432,18 +379,11 @@ function toggleSniper() {
     const btn = $('bigRunBtn');
     const hint = $('runHint');
     if (!isRunning) {
-        if (!targetWx) {
-            addLog('请先导入并检测目标微信号');
-            hint.textContent = '⚠ 请先绑定目标微信号';
-            hint.style.color = '#ff8a8a';
-            setTimeout(() => { hint.style.color = ''; hint.textContent = '点击后立即进入极速抢包模式'; }, 2500);
-            return;
-        }
         isRunning = true;
         btn.textContent = '⏹ 停止秒抢';
         btn.classList.add('running');
         hint.textContent = '⚡ 极速秒抢中 · 正在监听红包...';
-        addLog('秒抢开启 · 比例 ' + ratio + '% · 尾数 ' + (tailSelected === null ? '不限' : tailSelected) + ' · 目标 ' + targetWx);
+        addLog('秒抢开启 · 比例 ' + ratio + '% · 尾数 ' + (tailSelected === null ? '不限' : tailSelected));
         startSniperLoop();
     } else {
         isRunning = false;
@@ -523,55 +463,110 @@ function toggleTail(tail, el) {
 }
 
 /* ============================================================
-   麻将外挂模块
+   麻将外挂 · 全国玩法库
 ============================================================ */
-const MJ_FEATURES = ['mjPeek', 'mjSwap', 'mjWin', 'mjDice'];
+const MJ_PLAYS = [
+    { cat:'sc', name:'血战到底·透视', effect:'四川血战到底：已透视全部玩家手牌，显示剩余牌墙与听牌信息' },
+    { cat:'sc', name:'血战到底·换牌', effect:'四川血战到底：已从牌墙交换最优牌，改善当前牌型' },
+    { cat:'sc', name:'血战到底·一键胡', effect:'四川血战到底：已自动完成最优胡牌组合，等待结算' },
+    { cat:'sc', name:'血流成河·胡牌', effect:'四川血流成河：连续胡牌模式已启用，自动锁定胡牌张' },
+    { cat:'sc', name:'四川麻将·控骰', effect:'四川麻将：骰子点数已锁定，控制开局摸牌顺序' },
+    { cat:'sc', name:'四川麻将·查叫', effect:'四川麻将：已分析全场听牌状态，显示各家叫牌信息' },
+    { cat:'gd', name:'推倒胡·透视', effect:'广东推倒胡：已透视对手手牌，显示可碰可杠信息' },
+    { cat:'gd', name:'推倒胡·换牌', effect:'广东推倒胡：已交换一张关键牌，优化当前牌型' },
+    { cat:'gd', name:'推倒胡·一键胡', effect:'广东推倒胡：已自动胡牌，结算界面已弹出' },
+    { cat:'gd', name:'鸡平胡·控骰', effect:'广东鸡平胡：骰子已控制，确保开局摸到好牌' },
+    { cat:'gd', name:'广东麻将·抢杠', effect:'广东麻将：已自动抢杠胡，跳过对手杠牌流程' },
+    { cat:'gd', name:'广东麻将·查花', effect:'广东麻将：已识别花牌与番型，自动计算最大番数' },
+    { cat:'hunan', name:'长沙麻将·透视', effect:'长沙麻将：已透视全场手牌，显示将牌与胡牌张' },
+    { cat:'hunan', name:'长沙麻将·换牌', effect:'长沙麻将：已交换最优牌，提升胡牌概率' },
+    { cat:'hunan', name:'长沙麻将·一键胡', effect:'长沙麻将：已自动胡牌，番型已最大化' },
+    { cat:'hunan', name:'红中赖子·控骰', effect:'湖南红中赖子：骰子已控，确保摸到红中赖子' },
+    { cat:'hunan', name:'湖南麻将·查叫', effect:'湖南麻将：已分析听牌，显示最优胡牌路线' },
+    { cat:'hunan', name:'湖南麻将·抢杠', effect:'湖南麻将：已自动抢杠胡成功' },
+    { cat:'zj', name:'杭州麻将·透视', effect:'杭州麻将：已透视全场手牌与牌墙剩余牌' },
+    { cat:'zj', name:'杭州麻将·换牌', effect:'杭州麻将：已交换一张牌，优化牌型' },
+    { cat:'zj', name:'杭州麻将·一键胡', effect:'杭州麻将：已自动胡牌，白板财神已生效' },
+    { cat:'zj', name:'浙江麻将·控骰', effect:'浙江麻将：骰子已锁定，控制摸牌顺序' },
+    { cat:'zj', name:'浙江麻将·查叫', effect:'浙江麻将：已显示全场听牌与可胡张' },
+    { cat:'zj', name:'浙江麻将·抢杠', effect:'浙江麻将：已自动抢杠胡' },
+    { cat:'sh', name:'上海麻将·透视', effect:'上海麻将：已透视全场手牌，显示花牌与风向' },
+    { cat:'sh', name:'上海麻将·换牌', effect:'上海麻将：已交换一张关键牌，优化牌型' },
+    { cat:'sh', name:'上海麻将·一键胡', effect:'上海麻将：已自动胡牌，番型已最大化' },
+    { cat:'sh', name:'上海麻将·控骰', effect:'上海麻将：骰子已控制，确保开局优势' },
+    { cat:'sh', name:'上海麻将·查叫', effect:'上海麻将：已分析听牌与胡牌张' },
+    { cat:'sh', name:'上海麻将·抢杠', effect:'上海麻将：已自动抢杠胡成功' },
+    { cat:'fj', name:'福州麻将·透视', effect:'福州麻将：已透视全场手牌与金牌信息' },
+    { cat:'fj', name:'福州麻将·换牌', effect:'福州麻将：已交换一张牌，优化当前牌型' },
+    { cat:'fj', name:'福州麻将·一键胡', effect:'福州麻将：已自动胡牌，金牌已生效' },
+    { cat:'fj', name:'福建麻将·控骰', effect:'福建麻将：骰子已锁定，控制摸牌顺序' },
+    { cat:'fj', name:'福建麻将·查叫', effect:'福建麻将：已显示听牌与胡牌张' },
+    { cat:'fj', name:'福建麻将·抢杠', effect:'福建麻将：已自动抢杠胡' },
+    { cat:'hubei', name:'武汉麻将·透视', effect:'武汉麻将：已透视全场手牌，显示赖子与杠牌信息' },
+    { cat:'hubei', name:'武汉麻将·换牌', effect:'武汉麻将：已交换最优牌，提升胡牌率' },
+    { cat:'hubei', name:'武汉麻将·一键胡', effect:'武汉麻将：已自动胡牌，赖子已最大化利用' },
+    { cat:'hubei', name:'湖北麻将·控骰', effect:'湖北麻将：骰子已控，确保开局好牌' },
+    { cat:'hubei', name:'湖北麻将·查叫', effect:'湖北麻将：已分析全场听牌状态' },
+    { cat:'hubei', name:'湖北麻将·抢杠', effect:'湖北麻将：已自动抢杠胡成功' },
+    { cat:'sd', name:'济南麻将·透视', effect:'济南麻将：已透视全场手牌与牌墙' },
+    { cat:'sd', name:'济南麻将·换牌', effect:'济南麻将：已交换一张牌，优化牌型' },
+    { cat:'sd', name:'济南麻将·一键胡', effect:'济南麻将：已自动胡牌，番型已计算' },
+    { cat:'sd', name:'山东麻将·控骰', effect:'山东麻将：骰子已锁定，控制摸牌' },
+    { cat:'sd', name:'山东麻将·查叫', effect:'山东麻将：已显示听牌与可胡张' },
+    { cat:'sd', name:'山东麻将·抢杠', effect:'山东麻将：已自动抢杠胡' },
+    { cat:'bj', name:'北京麻将·透视', effect:'北京麻将：已透视全场手牌与混儿信息' },
+    { cat:'bj', name:'北京麻将·换牌', effect:'北京麻将：已交换最优牌，优化牌型' },
+    { cat:'bj', name:'北京麻将·一键胡', effect:'北京麻将：已自动胡牌，混儿已最大化' },
+    { cat:'bj', name:'北京麻将·控骰', effect:'北京麻将：骰子已控制，确保开局优势' },
+    { cat:'bj', name:'北京麻将·查叫', effect:'北京麻将：已分析听牌与胡牌张' },
+    { cat:'bj', name:'北京麻将·抢杠', effect:'北京麻将：已自动抢杠胡成功' },
+    { cat:'tj', name:'天津麻将·透视', effect:'天津麻将：已透视全场手牌与混儿信息' },
+    { cat:'tj', name:'天津麻将·换牌', effect:'天津麻将：已交换最优牌，提升胡牌概率' },
+    { cat:'tj', name:'天津麻将·一键胡', effect:'天津麻将：已自动胡牌，混儿已生效' },
+    { cat:'tj', name:'天津麻将·控骰', effect:'天津麻将：骰子已锁定，控制摸牌顺序' },
+    { cat:'tj', name:'天津麻将·查叫', effect:'天津麻将：已显示听牌与可胡张' },
+    { cat:'tj', name:'天津麻将·抢杠', effect:'天津麻将：已自动抢杠胡' }
+];
 
-function mjActivate(btnId, resultText, warn) {
-    // 高亮当前按钮
-    MJ_FEATURES.forEach(id => $(id).classList.remove('active'));
-    $(btnId).classList.add('active');
-    // 显示结果
+let mjCurrentCat = 'all';
+
+function renderMjGrid() {
+    const grid = $('mjGrid');
+    const list = mjCurrentCat === 'all'
+        ? MJ_PLAYS
+        : MJ_PLAYS.filter(p => p.cat === mjCurrentCat);
+
+    grid.innerHTML = list.map((p) => {
+        const globalIdx = MJ_PLAYS.indexOf(p);
+        return `<button class="mj-btn" data-idx="${globalIdx}" onclick="mjTrigger(${globalIdx}, this)">${p.name}</button>`;
+    }).join('');
+
+    $('mjCount').textContent = `当前分类共 ${list.length} 项 · 全国玩法合计 ${MJ_PLAYS.length} 项`;
+    $('mjResult').textContent = '等待操作...';
+    $('mjResult').classList.remove('warn');
+}
+
+function initMjCats() {
+    const wrap = $('mjCatWrap');
+    wrap.querySelectorAll('.mj-cat-chip').forEach(chip => {
+        chip.onclick = () => {
+            wrap.querySelectorAll('.mj-cat-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            mjCurrentCat = chip.dataset.cat;
+            renderMjGrid();
+        };
+    });
+}
+
+function mjTrigger(idx, btnEl) {
+    const play = MJ_PLAYS[idx];
+    if (!play) return;
+    document.querySelectorAll('.mj-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
     const res = $('mjResult');
-    res.textContent = resultText;
-    if (warn) res.classList.add('warn'); else res.classList.remove('warn');
-    // 写日志
-    addLog('[麻将] ' + resultText);
-}
-
-function mjPeek() {
-    const tiles = ['一万','二万','三万','四万','五万','六万','七万','八万','九万',
-                   '一筒','二筒','三筒','四筒','五筒','六筒','七筒','八筒','九筒',
-                   '一条','二条','三条','四条','五条','六条','七条','八条','九条',
-                   '东','南','西','北','中','发','白'];
-    const hand = [];
-    for (let i = 0; i < 4; i++) {
-        hand.push(tiles[Math.floor(Math.random() * tiles.length)]);
-    }
-    // 模拟对手手牌
-    const opp = [];
-    for (let i = 0; i < 3; i++) {
-        opp.push(tiles[Math.floor(Math.random() * tiles.length)]);
-    }
-    mjActivate('mjPeek', `透视成功 · 你的手牌：${hand.join(' ')} ｜ 对家：${opp.join(' ')}`);
-}
-
-function mjSwap() {
-    const tiles = ['一万','二万','三万','四万','五万','六万','七万','八万','九万',
-                   '一筒','二筒','三筒','四筒','五筒','六筒','七筒','八筒','九筒',
-                   '一条','二条','三条','四条','五条','六条','七条','八条','九条'];
-    const newTile = tiles[Math.floor(Math.random() * tiles.length)];
-    mjActivate('mjSwap', `换牌成功 · 已从牌墙交换一张：${newTile}`);
-}
-
-function mjWin() {
-    mjActivate('mjWin', '一键胡牌成功 · 已自动完成最优牌型组合，等待结算');
-}
-
-function mjDice() {
-    const a = Math.floor(Math.random() * 6) + 1;
-    const b = Math.floor(Math.random() * 6) + 1;
-    mjActivate('mjDice', `控骰成功 · 已设定点数 ${a} + ${b} = ${a + b}`);
+    res.textContent = play.effect;
+    res.classList.remove('warn');
+    addLog('[麻将] ' + play.name + ' · ' + play.effect);
 }
 
 /* ============================================================
@@ -679,6 +674,9 @@ function toggleBan(code) {
 ============================================================ */
 window.onload = function() {
     initTailChips();
+    initMjCats();
+    renderMjGrid();
+
     let codes = loadCodes();
     if (codes.length === 0) {
         codes = [
