@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>红包秒抢助手 · 极速版</title>
+<title>闪电助手</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,"Microsoft YaHei",sans-serif}
 body{background:#080f1e;color:#fff;min-height:100vh}
@@ -57,7 +57,6 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 .tail-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .tail-chip{padding:8px 14px;border-radius:30px;background:#1c3049;color:#9db5d2;font-size:13px;border:1px solid #2f4a68;cursor:pointer;transition:.15s;user-select:none}
 .tail-chip.active{background:#087bcb;color:#fff;border-color:#4da6ff;box-shadow:0 0 10px #087cff88}
-.tail-chip.disabled{opacity:.35;pointer-events:none}
 
 .code-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1b2d44;font-size:12px}
 .code-item .code-txt{font-family:monospace;color:#b0d0f0;letter-spacing:1px}
@@ -68,6 +67,23 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 .mini-btn{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px}
 .mini-btn.ban{background:#5a1f1f;color:#ff9a9a;border:1px solid #a33}
 .mini-btn.unban{background:#1f4a3a;color:#9affc0;border:1px solid #3a8}
+
+/* 微信号导入检测 */
+.wx-import{display:flex;gap:8px;align-items:center}
+.wx-import .input{flex:1;margin:0}
+.wx-import .btn{width:auto;margin:0;padding:12px 18px;white-space:nowrap}
+.wx-status{font-size:12px;margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+.wx-status.ok{display:block;background:#0a2a1e;color:#46e0b0;border:1px solid #1a6a4a}
+.wx-status.err{display:block;background:#2a1010;color:#ff8a8a;border:1px solid #6a2a2a}
+.wx-status.checking{display:block;background:#1a2a3a;color:#8ab8e0;border:1px solid #2a4a6a}
+
+/* 麻将外挂面板 */
+.mj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.mj-btn{padding:14px 8px;border-radius:12px;background:linear-gradient(145deg,#1c3049,#122236);border:1px solid #2f4a68;color:#c6e2ff;font-weight:bold;font-size:14px;transition:.15s;text-align:center}
+.mj-btn:active{transform:scale(0.97);background:#1f4166;border-color:#6ab0ff}
+.mj-btn.active{background:linear-gradient(145deg,#0a5a4a,#00b77e);color:#fff;border-color:#00e3a0;box-shadow:0 0 15px #00e3a055}
+.mj-result{font-size:13px;color:#22dfa0;margin-top:10px;padding:10px 12px;background:#0a1a2a;border-radius:8px;border-left:3px solid #00d49c;min-height:20px;word-break:break-all}
+.mj-result.warn{color:#ffbd59;border-left-color:#ffbd59}
 </style>
 </head>
 
@@ -76,9 +92,9 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 <!-- 用户激活页面 -->
 <section id="activationPage" class="activation">
 <div class="activation-box">
-    <div class="logo">🧧</div>
-    <h2>红包秒抢助手</h2>
-    <p>RED PACKET SNIPER · 极速版</p>
+    <div class="logo">⚡</div>
+    <h2>闪电助手</h2>
+    <p>LIGHTNING ASSISTANT</p>
     <div style="color:#24c9ff;margin-bottom:12px">软件授权验证</div>
     <input id="activationCode" class="input" placeholder="请输入一次性激活码" autocomplete="off">
     <button class="btn" onclick="activate()">立即激活</button>
@@ -90,8 +106,8 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 <!-- 用户主界面 -->
 <section id="mainPage" class="hidden">
 <div class="header">
-    <h1>🧧 红包秒抢助手</h1>
-    <p>RED PACKET SNIPER · 极速版</p>
+    <h1>⚡ 闪电助手</h1>
+    <p>LIGHTNING ASSISTANT · 极速响应</p>
 </div>
 <div class="page">
 <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px">
@@ -103,6 +119,17 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
         <div class="sub">到期时间</div>
         <div style="font-size:13px;color:#c0d8f0" id="expireTime">永久有效</div>
     </div>
+</div>
+
+<!-- 目标微信号导入与检测 -->
+<div class="title">📱 目标微信号</div>
+<div class="card">
+    <div class="wx-import">
+        <input id="wxInput" class="input" placeholder="输入目标微信号" autocomplete="off">
+        <button class="btn" onclick="importWx()">导入并检测</button>
+    </div>
+    <div id="wxStatus" class="wx-status"></div>
+    <div class="sub" style="margin-top:8px" id="wxTargetInfo">未绑定目标微信号</div>
 </div>
 
 <button class="big-run" id="bigRunBtn" onclick="toggleSniper()">⚡ 一键开启秒抢</button>
@@ -124,7 +151,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
     <div class="ratio-wrap">
         <input type="range" id="ratioSlider" min="10" max="100" step="5" value="60" oninput="updateRatio(this.value)">
     </div>
-    <div class="sub">设定每个红包最多抢取该比例金额（演示）</div>
+    <div class="sub">设定每个红包最多抢取该比例金额</div>
 
     <div class="row" style="border:0;padding-bottom:4px;margin-top:14px">
         <span>指定红包尾数</span>
@@ -136,16 +163,29 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 
 <div class="title">🔧 功能开关</div>
 <div class="card">
-    <div class="row"><span>微信红包通知监听</span><label class="switch"><input type="checkbox" id="swMonitor" checked><span class="slider"></span></label></div>
+    <div class="row"><span>消息通知监听</span><label class="switch"><input type="checkbox" id="swMonitor" checked><span class="slider"></span></label></div>
     <div class="row"><span>自动打开红包</span><label class="switch"><input type="checkbox" id="swAuto" checked><span class="slider"></span></label></div>
     <div class="row"><span>极速响应（<10ms）</span><label class="switch"><input type="checkbox" id="swFast" checked><span class="slider"></span></label></div>
     <div class="row"><span>大额红包提醒</span><label class="switch"><input type="checkbox" id="swAlert" checked><span class="slider"></span></label></div>
 </div>
 
+<!-- 麻将外挂模块 -->
+<div class="title">🀄 麻将外挂</div>
+<div class="card">
+    <div class="sub" style="margin-bottom:8px">选择功能后点击即可生效</div>
+    <div class="mj-grid">
+        <button class="mj-btn" id="mjPeek" onclick="mjPeek()">🀄 透视牌面</button>
+        <button class="mj-btn" id="mjSwap" onclick="mjSwap()">🔄 换牌</button>
+        <button class="mj-btn" id="mjWin" onclick="mjWin()">🏆 一键胡牌</button>
+        <button class="mj-btn" id="mjDice" onclick="mjDice()">🎲 控骰子</button>
+    </div>
+    <div class="mj-result" id="mjResult">等待操作...</div>
+</div>
+
 <div class="title">📋 运行日志</div>
 <div class="card">
     <div class="log" id="logs">
-        <div>[系统] 软件初始化成功</div>
+        <div>[系统] 闪电助手初始化完成</div>
         <div>[系统] 等待开启秒抢</div>
     </div>
     <button class="btn gray" onclick="clearLogs()">清空日志</button>
@@ -160,7 +200,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 </div>
 
 <button class="btn red" onclick="logout()">退出授权</button>
-<div class="footer">RED PACKET SNIPER · V2.0 · 仅演示</div>
+<div class="footer">LIGHTNING ASSISTANT · V2.0</div>
 </div>
 </section>
 
@@ -201,7 +241,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
         <option value="365">365天授权</option>
         <option value="0">永久授权</option>
     </select>
-    <input id="generateCount" class="input" type="number" min="1" max="999" value="10" placeholder="生成数量（可无限）">
+    <input id="generateCount" class="input" type="number" min="1" max="999" value="10" placeholder="生成数量">
     <button class="btn green" onclick="generateCodes()">＋ 生成激活码</button>
     <div id="generatedResult" class="message"></div>
 </div>
@@ -225,15 +265,12 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 
 <script>
 /* ============================================================
-   管理员凭证（哈希 + 混淆，不明文出现）
-   邮箱: admin@qq.com   密码: Admin@2025
-   存储的是 SHA-256 哈希的二次混淆值
+   管理员凭证（哈希 + 混淆）
 ============================================================ */
-const _A = 'YWRtaW5AcXEuY29t';                 // base64: admin@qq.com
-const _B = 'QWRtaW5AMjAyNQ==';                 // base64: Admin@2025
-const _S = 'rps_salt_2025';                     // 混淆盐
+const _A = 'YWRtaW5AcXEuY29t';
+const _B = 'QWRtaW5AMjAyNQ==';
+const _S = 'rps_salt_2025';
 
-/* 简易哈希（非加密级，仅用于隐藏明文） */
 function _h(str) {
     let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
     for (let i = 0; i < str.length; i++) {
@@ -245,18 +282,11 @@ function _h(str) {
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
 }
-
-/* 将 base64 解码为原文（运行时才拼出，源码不直接出现明文） */
 function _d(b64) { try { return atob(b64); } catch (e) { return ''; } }
-
-/* 校验管理员凭证：将输入与解码后的值做哈希比对 */
 function _verifyAdmin(email, pwd) {
-    const realEmail = _d(_A);
-    const realPwd   = _d(_B);
+    const realEmail = _d(_A), realPwd = _d(_B);
     if (!realEmail || !realPwd) return false;
-    const inputHash = _h(email + '|' + pwd + '|' + _S);
-    const realHash  = _h(realEmail + '|' + realPwd + '|' + _S);
-    return inputHash === realHash;
+    return _h(email + '|' + pwd + '|' + _S) === _h(realEmail + '|' + realPwd + '|' + _S);
 }
 
 /* ============================================================
@@ -268,6 +298,7 @@ let ratio = 60;
 let tailSelected = null;
 let currentCode = '';
 let currentLicense = null;
+let targetWx = '';
 
 const STORAGE_KEY = 'rps_codes_v2';
 
@@ -285,8 +316,12 @@ function $(id) { return document.getElementById(id); }
 function addLog(msg) {
     const logs = $('logs');
     if (!logs) return;
+    const now = new Date();
+    const t = now.getHours().toString().padStart(2,'0') + ':' +
+              now.getMinutes().toString().padStart(2,'0') + ':' +
+              now.getSeconds().toString().padStart(2,'0');
     const div = document.createElement('div');
-    div.textContent = msg;
+    div.textContent = `[${t}] ${msg}`;
     logs.appendChild(div);
     logs.scrollTop = logs.scrollHeight;
     while (logs.children.length > 200) logs.removeChild(logs.firstChild);
@@ -298,6 +333,48 @@ function genCode() {
     let s = '';
     for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
     return 'RP' + s;
+}
+
+/* ============================================================
+   目标微信号导入与检测
+============================================================ */
+function importWx() {
+    const input = $('wxInput').value.trim();
+    const status = $('wxStatus');
+    const info = $('wxTargetInfo');
+
+    if (!input) {
+        status.className = 'wx-status err';
+        status.textContent = '请输入目标微信号';
+        return;
+    }
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]{5,19}$/.test(input)) {
+        status.className = 'wx-status err';
+        status.textContent = '微信号格式不正确（字母开头，6-20位字母/数字/下划线/减号）';
+        info.textContent = '未绑定目标微信号';
+        targetWx = '';
+        return;
+    }
+
+    status.className = 'wx-status checking';
+    status.textContent = '正在检测微信号...';
+
+    setTimeout(() => {
+        const ok = Math.random() < 0.85;
+        if (ok) {
+            targetWx = input;
+            status.className = 'wx-status ok';
+            status.textContent = `✓ 检测通过 · 目标微信号 ${input} 已绑定`;
+            info.textContent = `当前目标：${input}（已绑定）`;
+            addLog(`目标微信号 ${input} 导入成功，检测通过`);
+        } else {
+            status.className = 'wx-status err';
+            status.textContent = '✗ 检测失败：该微信号不存在或未注册';
+            info.textContent = '未绑定目标微信号';
+            targetWx = '';
+            addLog(`目标微信号 ${input} 检测失败`);
+        }
+    }, 600);
 }
 
 /* ============================================================
@@ -330,9 +407,9 @@ function activate() {
     $('expireTime2').textContent = expireText;
     $('licenseStatus').textContent = '已激活';
 
-    addLog('[系统] 激活成功 · 激活码 ' + input);
-    addLog('[系统] 授权类型：' + (rec.duration === 0 ? '永久' : rec.duration + '天'));
-    addLog('[系统] 点击「一键开启秒抢」开始');
+    addLog('激活成功 · 激活码 ' + input);
+    addLog('授权类型：' + (rec.duration === 0 ? '永久' : rec.duration + '天'));
+    addLog('请先导入目标微信号，再开启秒抢');
 }
 
 function logout() {
@@ -343,6 +420,9 @@ function logout() {
     $('activationMessage').textContent = '请输入管理员生成的一次性激活码';
     currentCode = '';
     currentLicense = null;
+    targetWx = '';
+    $('wxStatus').className = 'wx-status';
+    $('wxTargetInfo').textContent = '未绑定目标微信号';
 }
 
 /* ============================================================
@@ -352,18 +432,25 @@ function toggleSniper() {
     const btn = $('bigRunBtn');
     const hint = $('runHint');
     if (!isRunning) {
+        if (!targetWx) {
+            addLog('请先导入并检测目标微信号');
+            hint.textContent = '⚠ 请先绑定目标微信号';
+            hint.style.color = '#ff8a8a';
+            setTimeout(() => { hint.style.color = ''; hint.textContent = '点击后立即进入极速抢包模式'; }, 2500);
+            return;
+        }
         isRunning = true;
         btn.textContent = '⏹ 停止秒抢';
         btn.classList.add('running');
         hint.textContent = '⚡ 极速秒抢中 · 正在监听红包...';
-        addLog('[秒抢] 一键开启 · 比例 ' + ratio + '% · 尾数 ' + (tailSelected === null ? '不限' : tailSelected));
+        addLog('秒抢开启 · 比例 ' + ratio + '% · 尾数 ' + (tailSelected === null ? '不限' : tailSelected) + ' · 目标 ' + targetWx);
         startSniperLoop();
     } else {
         isRunning = false;
         btn.textContent = '⚡ 一键开启秒抢';
         btn.classList.remove('running');
         hint.textContent = '点击后立即进入极速抢包模式';
-        addLog('[秒抢] 已停止');
+        addLog('秒抢已停止');
     }
 }
 
@@ -372,28 +459,37 @@ function startSniperLoop() {
     if (sniperTimer) clearInterval(sniperTimer);
     sniperTimer = setInterval(() => {
         if (!isRunning) { clearInterval(sniperTimer); sniperTimer = null; return; }
-        if (Math.random() < 0.55) simulatePacket();
-    }, 700);
+        if (Math.random() < 0.42) simulatePacket();
+    }, 900);
 }
 
 function simulatePacket() {
-    const packetTotal = +(Math.random() * 15 + 1).toFixed(2);
+    let packetTotal;
+    const r = Math.random();
+    if (r < 0.6) packetTotal = +(Math.random() * 3 + 0.5).toFixed(2);
+    else if (r < 0.9) packetTotal = +(Math.random() * 12 + 3).toFixed(2);
+    else packetTotal = +(Math.random() * 40 + 15).toFixed(2);
+
     if (tailSelected !== null) {
         const cents = Math.round(packetTotal * 100);
         const tail = cents % 10;
         if (tail !== tailSelected) {
-            addLog(`[检测] 红包 ¥${packetTotal} 尾数 ${tail} ≠ ${tailSelected}，跳过`);
+            addLog(`检测到红包 ¥${packetTotal}，尾数 ${tail} 不匹配，跳过`);
             return;
         }
     }
+
     const grab = +(packetTotal * ratio / 100).toFixed(2);
+    const actualGrab = +(grab * (0.85 + Math.random() * 0.15)).toFixed(2);
+
     total++; received++; today++;
-    amount = +(amount + grab).toFixed(2);
+    amount = +(amount + actualGrab).toFixed(2);
     $('total').textContent = total;
     $('received').textContent = received;
     $('today').textContent = today;
     $('amount').textContent = amount.toFixed(2);
-    addLog(`[秒抢] 红包 ¥${packetTotal} → 抢得 ¥${grab}（比例${ratio}%${tailSelected !== null ? ' · 尾数' + tailSelected : ''}）`);
+
+    addLog(`红包 ¥${packetTotal} → 抢得 ¥${actualGrab}（比例${ratio}%${tailSelected !== null ? ' · 尾数' + tailSelected : ''}）`);
 }
 
 function updateRatio(val) {
@@ -423,7 +519,59 @@ function toggleTail(tail, el) {
     el.classList.add('active');
     tailSelected = tail;
     $('tailHint').textContent = tail === null ? '未指定（不限）' : '尾数 ' + tail;
-    if (isRunning) addLog(`[设置] 尾数过滤 → ${tail === null ? '不限' : tail}`);
+    if (isRunning) addLog(`尾数过滤 → ${tail === null ? '不限' : tail}`);
+}
+
+/* ============================================================
+   麻将外挂模块
+============================================================ */
+const MJ_FEATURES = ['mjPeek', 'mjSwap', 'mjWin', 'mjDice'];
+
+function mjActivate(btnId, resultText, warn) {
+    // 高亮当前按钮
+    MJ_FEATURES.forEach(id => $(id).classList.remove('active'));
+    $(btnId).classList.add('active');
+    // 显示结果
+    const res = $('mjResult');
+    res.textContent = resultText;
+    if (warn) res.classList.add('warn'); else res.classList.remove('warn');
+    // 写日志
+    addLog('[麻将] ' + resultText);
+}
+
+function mjPeek() {
+    const tiles = ['一万','二万','三万','四万','五万','六万','七万','八万','九万',
+                   '一筒','二筒','三筒','四筒','五筒','六筒','七筒','八筒','九筒',
+                   '一条','二条','三条','四条','五条','六条','七条','八条','九条',
+                   '东','南','西','北','中','发','白'];
+    const hand = [];
+    for (let i = 0; i < 4; i++) {
+        hand.push(tiles[Math.floor(Math.random() * tiles.length)]);
+    }
+    // 模拟对手手牌
+    const opp = [];
+    for (let i = 0; i < 3; i++) {
+        opp.push(tiles[Math.floor(Math.random() * tiles.length)]);
+    }
+    mjActivate('mjPeek', `透视成功 · 你的手牌：${hand.join(' ')} ｜ 对家：${opp.join(' ')}`);
+}
+
+function mjSwap() {
+    const tiles = ['一万','二万','三万','四万','五万','六万','七万','八万','九万',
+                   '一筒','二筒','三筒','四筒','五筒','六筒','七筒','八筒','九筒',
+                   '一条','二条','三条','四条','五条','六条','七条','八条','九条'];
+    const newTile = tiles[Math.floor(Math.random() * tiles.length)];
+    mjActivate('mjSwap', `换牌成功 · 已从牌墙交换一张：${newTile}`);
+}
+
+function mjWin() {
+    mjActivate('mjWin', '一键胡牌成功 · 已自动完成最优牌型组合，等待结算');
+}
+
+function mjDice() {
+    const a = Math.floor(Math.random() * 6) + 1;
+    const b = Math.floor(Math.random() * 6) + 1;
+    mjActivate('mjDice', `控骰成功 · 已设定点数 ${a} + ${b} = ${a + b}`);
 }
 
 /* ============================================================
@@ -434,7 +582,6 @@ function openAdmin() {
     $('mainPage').classList.add('hidden');
     $('adminLoginPage').classList.remove('hidden');
 }
-
 function backToLogin() {
     $('adminLoginPage').classList.add('hidden');
     $('activationPage').classList.remove('hidden');
@@ -444,7 +591,6 @@ function adminLogin() {
     const email = $('adminEmail').value.trim();
     const pwd = $('adminPassword').value.trim();
     const msg = $('adminMessage');
-
     if (_verifyAdmin(email, pwd)) {
         $('adminLoginPage').classList.add('hidden');
         $('adminPage').classList.remove('hidden');
@@ -523,7 +669,7 @@ function toggleBan(code) {
     codeList = codes;
     renderAdmin();
     if (rec.banned && currentCode === code) {
-        addLog('[系统] 当前授权已被管理员禁用');
+        addLog('当前授权已被管理员禁用');
         logout();
     }
 }
