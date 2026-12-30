@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>微信红包助手</title>
+<title>微信红包助手 · 三公模式</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,"Microsoft YaHei",sans-serif}
 body{background:#080f1e;color:#fff;min-height:100vh}
@@ -78,6 +78,45 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 .poll-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2a4a6a;margin-right:6px;vertical-align:middle}
 .poll-dot.active{background:#00e3a0;box-shadow:0 0 8px #00e3a0;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* 三公规则新增样式 */
+.sangong-rule {
+  background: #0a1a2f;
+  border: 1px solid #2a5a8a;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 10px 0;
+}
+.sangong-rule .rule-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.sangong-rule .rule-highlight {
+  color: #ffbd59;
+  font-weight: bold;
+}
+.sangong-rule .rule-tail {
+  display: inline-block;
+  background: #1a3a5a;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #7dd3fc;
+  margin: 0 3px;
+}
+.sangong-badge {
+  display: inline-block;
+  background: #ff6a00;
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-left: 6px;
+  font-weight: bold;
+}
 </style>
 </head>
 
@@ -118,7 +157,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
         </svg>
     </div>
     <h2>微信红包助手</h2>
-    <p>WECHAT RED PACKET ASSISTANT</p>
+    <p>WECHAT RED PACKET ASSISTANT · 三公模式</p>
     <div style="color:#24c9ff;margin-bottom:12px">软件授权验证</div>
     <input id="activationCode" class="input" placeholder="请输入一次性激活码" autocomplete="off">
     <button class="btn" onclick="activate()">立即激活</button>
@@ -143,8 +182,8 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
         <circle cx="41" cy="56" r="3" fill="#ff5a5a"/>
     </svg>
     <div>
-        <h1>微信红包助手</h1>
-        <p>WECHAT RED PACKET ASSISTANT · 极速响应</p>
+        <h1>微信红包助手 <span class="sangong-badge">三公</span></h1>
+        <p>WECHAT RED PACKET ASSISTANT · 极速响应 · 三公规则</p>
     </div>
 </div>
 <div class="page">
@@ -169,6 +208,36 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
     <div class="stat"><b id="today">0</b><span>今日红包</span></div>
     <div class="stat"><b id="amount">0.00</b><span>累计金额（元）</span></div>
     <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
+</div>
+
+<!-- 三公规则面板 -->
+<div class="title">🎲 三公红包规则 <span class="sangong-badge">NEW</span></div>
+<div class="card">
+    <div class="sangong-rule">
+        <div class="rule-row">
+            <span>🎯 红包总金额</span>
+            <span class="rule-highlight" id="sgTotalAmount">10.00 元</span>
+        </div>
+        <div class="rule-row">
+            <span>👥 可领人数</span>
+            <span class="rule-highlight" id="sgPeopleCount">20 人</span>
+        </div>
+        <div class="rule-row">
+            <span>🏆 中奖尾数</span>
+            <span>
+                <span class="rule-tail" id="sgTail1">0.19</span>
+                <span class="rule-tail" id="sgTail2">0.08</span>
+            </span>
+        </div>
+        <div class="sub" style="margin-top:8px;padding-top:8px;border-top:1px solid #1b3a5a">
+            ⚡ 规则：发10元/20人，谁领到 <span style="color:#ffbd59">0.19</span> 或 <span style="color:#ffbd59">0.08</span> 即为中奖（三公）
+        </div>
+    </div>
+    <div class="row" style="border:0;padding-bottom:4px;margin-top:10px">
+        <span>🎲 启用三公规则</span>
+        <label class="switch"><input type="checkbox" id="swSangong" checked onchange="toggleSangong()"><span class="slider"></span></label>
+    </div>
+    <div class="sub">开启后，只抢中奖尾数的红包（0.19 / 0.08）</div>
 </div>
 
 <div class="title">⚙ 秒抢参数</div>
@@ -201,7 +270,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 <div class="title">📋 运行日志</div>
 <div class="card">
     <div class="log" id="logs">
-        <div class="dim">[00:00:00.000] # 微信红包助手引擎 v2.0 · 等待启动</div>
+        <div class="dim">[00:00:00.000] # 微信红包助手引擎 v2.0 · 三公模式 · 等待启动</div>
         <div class="dim">[00:00:00.001] # 点击「一键开启秒抢」开始轮询</div>
     </div>
     <button class="btn gray" onclick="clearLogs()">清空日志</button>
@@ -217,7 +286,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 </div>
 
 <button class="btn red" onclick="logout()">退出授权</button>
-<div class="footer">WECHAT RED PACKET ASSISTANT · V2.0</div>
+<div class="footer">WECHAT RED PACKET ASSISTANT · V2.0 · 三公模式</div>
 </div>
 </section>
 
@@ -321,6 +390,14 @@ let currentLicense = null;
 let pollTimer = null;
 let hitCooldown = 0;
 
+/* 三公规则参数 */
+const SANGONG = {
+    totalAmount: 10.00,        // 红包总金额 10 元
+    peopleCount: 20,           // 可领人数 20 人
+    winningTails: [19, 8],     // 中奖尾数（分）：0.19 → 19分，0.08 → 8分
+    enabled: true              // 是否启用三公规则
+};
+
 const STORAGE_KEY = 'rps_codes_v2';
 const DEVICE_KEY = 'rps_device_id';
 
@@ -375,6 +452,42 @@ function genCode() {
 }
 
 /* ============================================================
+   三公规则核心：判断是否为中奖尾数
+============================================================ */
+function isSangongWinningTail(amountCents) {
+    if (!SANGONG.enabled) return false;
+    const tail = amountCents % 100; // 取分位尾数（0~99）
+    // 中奖尾数：19 分（0.19）和 8 分（0.08）
+    return SANGONG.winningTails.includes(tail);
+}
+
+/* 生成符合三公规则的模拟红包金额（用于轮询命中） */
+function generateSangongPacket() {
+    if (!SANGONG.enabled) {
+        // 非三公模式：随机金额
+        const r = Math.random();
+        if (r < 0.65) return +(Math.random() * 2.5 + 0.5).toFixed(2);
+        else if (r < 0.92) return +(Math.random() * 10 + 3).toFixed(2);
+        else return +(Math.random() * 35 + 15).toFixed(2);
+    }
+    // 三公模式：生成 0.19 或 0.08 的金额，模拟中奖红包
+    // 同时随机生成一些非中奖金额，用于过滤演示
+    const isWin = Math.random() < 0.35; // 35% 概率生成中奖金额
+    if (isWin) {
+        const winTail = SANGONG.winningTails[Math.floor(Math.random() * SANGONG.winningTails.length)];
+        // 生成 xx.19 或 xx.08，整数部分随机 0~5
+        const intPart = Math.floor(Math.random() * 6);
+        return +(intPart + winTail / 100).toFixed(2);
+    } else {
+        // 非中奖：随机金额
+        const r = Math.random();
+        if (r < 0.65) return +(Math.random() * 2.5 + 0.5).toFixed(2);
+        else if (r < 0.92) return +(Math.random() * 10 + 3).toFixed(2);
+        else return +(Math.random() * 35 + 15).toFixed(2);
+    }
+}
+
+/* ============================================================
    用户激活（一码一设备）
 ============================================================ */
 function activate() {
@@ -417,6 +530,8 @@ function activate() {
     addLog('激活成功 · 激活码 ' + input, 'ok');
     addLog('设备绑定：' + devId, 'ok');
     addLog('授权类型：' + (rec.duration === 0 ? '永久' : rec.duration + '天'), 'ok');
+    addLog('三公规则已加载：总金额 ' + SANGONG.totalAmount + '元 / ' + SANGONG.peopleCount + '人', 'ok');
+    addLog('中奖尾数：0.19 或 0.08（三公）', 'ok');
     addLog('点击「一键开启秒抢」开始轮询监听', 'dim');
 }
 
@@ -444,6 +559,7 @@ function toggleSniper() {
         $('pollText').textContent = '持续轮询监听中...';
         addLog('>>> 启动监听线程 ... OK', 'cmd');
         addLog('>>> 加载模块: notify_listener / packet_parser / auto_grabber', 'dim');
+        addLog('>>> 三公规则: 总金额 ' + SANGONG.totalAmount + '元 / ' + SANGONG.peopleCount + '人 / 中奖尾数 0.19, 0.08', 'dim');
         addLog('>>> 参数: ratio=' + ratio + '% tail=' + (tailSelected === null ? 'any' : tailSelected), 'dim');
         startPolling();
     } else {
@@ -519,7 +635,6 @@ function pollOnce() {
     const st = POLL_STATUS[Math.floor(Math.random() * POLL_STATUS.length)].replace('{n}', pollCount);
     $('pollText').textContent = st + ' · ' + t;
 
-    // 每次轮询输出 2~3 行代码日志，强化“跑代码”效果
     const lines = 2 + Math.floor(Math.random() * 2);
     for (let i = 0; i < lines; i++) {
         const frag = CODE_FRAGMENTS[Math.floor(Math.random() * CODE_FRAGMENTS.length)]
@@ -537,16 +652,32 @@ function pollOnce() {
 
 function onHit() {
     let packetTotal;
-    const r = Math.random();
-    if (r < 0.65) packetTotal = +(Math.random() * 2.5 + 0.5).toFixed(2);
-    else if (r < 0.92) packetTotal = +(Math.random() * 10 + 3).toFixed(2);
-    else packetTotal = +(Math.random() * 35 + 15).toFixed(2);
+    if (SANGONG.enabled) {
+        packetTotal = generateSangongPacket();
+    } else {
+        const r = Math.random();
+        if (r < 0.65) packetTotal = +(Math.random() * 2.5 + 0.5).toFixed(2);
+        else if (r < 0.92) packetTotal = +(Math.random() * 10 + 3).toFixed(2);
+        else packetTotal = +(Math.random() * 35 + 15).toFixed(2);
+    }
 
+    const cents = Math.round(packetTotal * 100);
+    const tail = cents % 100; // 分位尾数（0~99）
+
+    // 如果启用了三公规则，必须命中 0.19 或 0.08 才抢
+    if (SANGONG.enabled) {
+        if (!SANGONG.winningTails.includes(tail)) {
+            addLog(`[过滤] pkt.amount=${packetTotal} tail=${tail} → 非三公中奖尾数(0.19/0.08) → skip`, 'warn');
+            return;
+        }
+        addLog(`[三公命中!] pkt.amount=${packetTotal} tail=${tail === 19 ? '0.19' : '0.08'} → 符合中奖尾数`, 'hit');
+    }
+
+    // 如果用户还设置了手动尾数过滤，再做一次检查
     if (tailSelected !== null) {
-        const cents = Math.round(packetTotal * 100);
-        const tail = cents % 10;
-        if (tail !== tailSelected) {
-            addLog(`[命中] pkt.amount=${packetTotal} pkt.tail=${tail} != ${tailSelected} → skip`, 'warn');
+        const lastDigit = cents % 10;
+        if (lastDigit !== tailSelected) {
+            addLog(`[尾数过滤] pkt.amount=${packetTotal} lastDigit=${lastDigit} != ${tailSelected} → skip`, 'warn');
             return;
         }
     }
@@ -560,7 +691,7 @@ function onHit() {
     $('today').textContent = today;
     $('amount').textContent = amount.toFixed(2);
 
-    addLog(`[命中] pkt.amount=${packetTotal} → grab=${actualGrab} (ratio=${ratio}%${tailSelected !== null ? ' tail=' + tailSelected : ''})`, 'hit');
+    addLog(`[命中] pkt.amount=${packetTotal} → grab=${actualGrab} (ratio=${ratio}%${tailSelected !== null ? ' tail=' + tailSelected : ''}${SANGONG.enabled ? ' 三公:中奖' : ''})`, 'hit');
 }
 
 function updateRatio(val) {
@@ -591,6 +722,17 @@ function toggleTail(tail, el) {
     tailSelected = tail;
     $('tailHint').textContent = tail === null ? '未指定（不限）' : '尾数 ' + tail;
     if (isRunning) addLog('>>> 更新尾数过滤: ' + (tail === null ? 'any' : tail), 'cmd');
+}
+
+/* ============================================================
+   三公规则开关
+============================================================ */
+function toggleSangong() {
+    SANGONG.enabled = $('swSangong').checked;
+    addLog('>>> 三公规则: ' + (SANGONG.enabled ? '已开启（只抢0.19/0.08）' : '已关闭（正常抢红包）'), 'cmd');
+    if (SANGONG.enabled) {
+        addLog('>>> 三公参数: 总金额 ' + SANGONG.totalAmount + '元 / ' + SANGONG.peopleCount + '人 / 中奖尾数 0.19, 0.08', 'dim');
+    }
 }
 
 /* ============================================================
@@ -707,6 +849,13 @@ function toggleBan(code) {
 window.onload = function() {
     initTailChips();
 
+    // 三公规则默认值显示
+    $('sgTotalAmount').textContent = SANGONG.totalAmount.toFixed(2) + ' 元';
+    $('sgPeopleCount').textContent = SANGONG.peopleCount + ' 人';
+    $('sgTail1').textContent = '0.19';
+    $('sgTail2').textContent = '0.08';
+    $('swSangong').checked = true;
+
     let codes = loadCodes();
     if (codes.length === 0) {
         codes = [
@@ -720,6 +869,9 @@ window.onload = function() {
     $('ratioSlider').value = 60;
     $('ratioVal').textContent = '60%';
     ratio = 60;
+
+    // 初始化三公规则文字
+    addLog('三公模式已加载：10元 / 20人，谁领到0.19或0.08即中奖', 'ok');
 };
 
 window.onbeforeunload = function() {
