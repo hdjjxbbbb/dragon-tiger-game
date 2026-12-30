@@ -179,22 +179,18 @@ body{background:#080f1e;color:#fff;min-height:100vh}
   <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
 </div>
 
-<!-- 我的微信自定义抢包设置 -->
-<div class="title">📱 我的微信 · 自定义抢包设置</div>
+<!-- 我的微信自定义抢包设置（仅保留一个输入框） -->
+<div class="title">📱 我的微信 · 本轮抢包金额</div>
 <div class="card">
   <div class="row" style="border:0"><span>我的微信备注/微信号</span></div>
   <input id="myWechat" class="input" placeholder="例如：wx_abc123 或 张三" value="我的微信">
-  <div class="row" style="border:0"><span>抢包比例（0.1~1.0）</span><span class="rule-highlight" id="grabRatioDisplay">0.60</span></div>
-  <input id="grabRatio" class="input" type="number" step="0.05" min="0.05" max="1" value="0.60" oninput="onGrabSettingChange()">
-  <div class="row" style="border:0"><span>单笔最高抢包金额（元）</span><span class="rule-highlight" id="maxGrabDisplay">5.00</span></div>
-  <input id="maxGrab" class="input" type="number" step="0.5" min="0.01" value="5.00" oninput="onGrabSettingChange()">
-  <div class="row" style="border:0"><span>最低起抢金额（元，低于不抢）</span><span class="rule-highlight" id="minGrabDisplay">0.10</span></div>
-  <input id="minGrab" class="input" type="number" step="0.1" min="0" value="0.10" oninput="onGrabSettingChange()">
+  <div class="row" style="border:0;margin-top:4px"><span>本轮抢包金额（元）</span><span class="rule-highlight" id="targetGrabDisplay">5.00</span></div>
+  <input id="targetGrab" class="input" type="number" step="0.01" min="0" value="5.00" placeholder="输入本轮想抢的金额，如 80 / 99 / 18.18" oninput="onTargetGrabChange()">
   <div class="row" style="border:0;margin-top:4px">
     <span>只抢中奖尾数红包</span>
     <input id="onlyWinTail" type="checkbox" checked style="width:20px;height:20px">
   </div>
-  <div class="sub" style="margin-top:6px">命中后将按“比例 × 红包金额”，并受最高金额与最低金额限制。</div>
+  <div class="sub" style="margin-top:6px">命中后本轮固定抢入所填金额（如填 80 即抢 80，填 18.18 即抢 18.18）。</div>
 </div>
 
 <div class="title">💰 红包总设置</div>
@@ -324,7 +320,7 @@ const LICENSE_KEY='rps_license_v1';
 let isRunning=false,pollCount=0,hitCount=0,today=0,amount=0;
 let pollTimer=null,hitCooldown=0;
 let totalAmount=10,peopleCount=20,allocations=[],winTails=[19,8];
-let myGrabConfig={wechat:'我的微信',ratio:0.6,maxGrab:5,minGrab:0.1,onlyWinTail:true};
+let myGrabConfig={wechat:'我的微信',targetGrab:5,onlyWinTail:true};
 const $=id=>document.getElementById(id);
 
 function loadCodes(){try{const raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):[];}catch(e){return[];}}
@@ -394,21 +390,18 @@ function activateDevice(){
   setTimeout(()=>{checkLicenseOnLoad();},300);
 }
 
-/* ===== 我的微信抢包设置 ===== */
-function onGrabSettingChange(){
-  const r=parseFloat($('grabRatio').value);
-  const mx=parseFloat($('maxGrab').value);
-  const mn=parseFloat($('minGrab').value);
-  if(!isNaN(r)){myGrabConfig.ratio=Math.min(1,Math.max(0.05,r));$('grabRatioDisplay').textContent=myGrabConfig.ratio.toFixed(2);}
-  if(!isNaN(mx)&&mx>0){myGrabConfig.maxGrab=+mx.toFixed(2);$('maxGrabDisplay').textContent=myGrabConfig.maxGrab.toFixed(2);}
-  if(!isNaN(mn)&&mn>=0){myGrabConfig.minGrab=+mn.toFixed(2);$('minGrabDisplay').textContent=myGrabConfig.minGrab.toFixed(2);}
+/* ===== 我的微信抢包设置（单个固定金额） ===== */
+function onTargetGrabChange(){
+  const v=parseFloat($('targetGrab').value);
+  if(!isNaN(v)&&v>=0){
+    myGrabConfig.targetGrab=+v.toFixed(2);
+    $('targetGrabDisplay').textContent=myGrabConfig.targetGrab.toFixed(2);
+  }
 }
 function readGrabConfig(){
   myGrabConfig.wechat=$('myWechat').value.trim()||'我的微信';
-  const r=parseFloat($('grabRatio').value),mx=parseFloat($('maxGrab').value),mn=parseFloat($('minGrab').value);
-  if(!isNaN(r))myGrabConfig.ratio=Math.min(1,Math.max(0.05,r));
-  if(!isNaN(mx)&&mx>0)myGrabConfig.maxGrab=+mx.toFixed(2);
-  if(!isNaN(mn)&&mn>=0)myGrabConfig.minGrab=+mn.toFixed(2);
+  const v=parseFloat($('targetGrab').value);
+  if(!isNaN(v)&&v>=0)myGrabConfig.targetGrab=+v.toFixed(2);
   myGrabConfig.onlyWinTail=$('onlyWinTail').checked;
   return myGrabConfig;
 }
@@ -445,7 +438,7 @@ function toggleSniper(){
     readGrabConfig();
     isRunning=true;btn.textContent='⏹ 停止秒抢';btn.classList.add('running');$('pollDot').classList.add('active');$('pollText').textContent='持续轮询监听中...';
     addLog('>>> 启动监听线程 ... OK','cmd');
-    addLog(`>>> 微信：${myGrabConfig.wechat} | 抢包比例：${myGrabConfig.ratio} | 上限：${myGrabConfig.maxGrab}元 | 最低：${myGrabConfig.minGrab}元`,'dim');
+    addLog(`>>> 微信：${myGrabConfig.wechat} | 本轮目标抢包：${myGrabConfig.targetGrab.toFixed(2)}元`,'dim');
     addLog('>>> 三公规则: 总金额 '+totalAmount.toFixed(2)+'元 / '+peopleCount+'人 / 中奖尾数 '+winTails.map(t=>'0.'+(t<10?'0'+t:t)).join(', '),'dim');
     startPolling();
   }
@@ -463,13 +456,10 @@ function onHit(){
   const cents=Math.round(packetTotal*100),tail=cents%100;
   const cfg=readGrabConfig();
   if(cfg.onlyWinTail && !winTails.includes(tail)){addLog(`[过滤] pkt.amount=${packetTotal} tail=${tail} → 非中奖尾数 → skip`,'warn');return;}
-  let grab=+(packetTotal*cfg.ratio).toFixed(2);
-  grab=Math.min(grab,cfg.maxGrab);
-  if(grab<cfg.minGrab){addLog(`[过滤] 计算抢包 ${grab.toFixed(2)} < 最低起抢 ${cfg.minGrab.toFixed(2)} → skip`,'warn');return;}
-  const actualGrab=+(grab*(0.82+Math.random()*0.18)).toFixed(2);
+  const actualGrab=+cfg.targetGrab.toFixed(2);
   hitCount++;today++;amount=+(amount+actualGrab).toFixed(2);
   $('received').textContent=hitCount;$('today').textContent=today;$('amount').textContent=amount.toFixed(2);
-  addLog(`[命中] ${cfg.wechat} | pkt.amount=${packetTotal} tail=0.${tail<10?'0'+tail:tail} → 抢 ${actualGrab.toFixed(2)} 元 🏆`,'hit');
+  addLog(`[命中] ${cfg.wechat} | pkt.amount=${packetTotal} tail=0.${tail<10?'0'+tail:tail} → 本轮固定抢 ${actualGrab.toFixed(2)} 元 🏆`,'hit');
 }
 
 /* ===== 管理后台 ===== */
@@ -558,7 +548,7 @@ window.onload=function(){
   codeList=codes;
   $('totalAmount').value='10.00';$('peopleCount').value=20;
   renderTailList();initAllocations();fillPreset('sangong');
-  onGrabSettingChange();
+  onTargetGrabChange();
   addLog('微信红包 · 外挂助手已加载 · 默认中奖尾数 0.19 / 0.08','ok');
   checkLicenseOnLoad();
 };
