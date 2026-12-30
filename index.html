@@ -18,6 +18,7 @@ body{background:#080f1e;color:#fff;min-height:100vh}
 .input{width:100%;padding:12px;background:#071426;border:1px solid #34506d;border-radius:9px;color:#fff;outline:none;margin:8px 0;font-size:14px}
 .btn{width:100%;padding:14px;border-radius:10px;background:linear-gradient(90deg,#087cff,#00c9d8);color:#fff;font-weight:bold;margin-top:10px;border:0;cursor:pointer}
 .btn.green{background:linear-gradient(90deg,#00b77e,#00e3a0);color:#03261c}
+.btn.red{background:linear-gradient(90deg,#d93b3b,#ff6a00);color:#fff}
 .btn.gray{background:#263c57}
 .btn.small{padding:10px;font-size:13px;margin-top:6px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26374c;font-size:13px}
@@ -74,6 +75,7 @@ body{background:#080f1e;color:#fff;min-height:100vh}
 .mini-btn{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;margin-left:6px;border:0;cursor:pointer}
 .mini-btn.ban{background:#5a1f1f;color:#ff9a9a;border:1px solid #a33}
 .mini-btn.unban{background:#1f4a3a;color:#9affc0;border:1px solid #3a8}
+.mini-btn.unbind{background:#1a3050;color:#9ac8ff;border:1px solid #3a6aa8}
 .hidden{display:none!important}
 /* 管理员入口：右上角极透明隐蔽 */
 .admin-entry{
@@ -117,6 +119,9 @@ body{background:#080f1e;color:#fff;min-height:100vh}
 .activate-status{font-size:12px;margin-top:10px;min-height:18px}
 .license-bar{display:flex;justify-content:space-between;align-items:center;background:#0a1a2f;border:1px solid #2a5a8a;border-radius:9px;padding:8px 12px;font-size:12px;margin-bottom:12px;color:#7dd3fc}
 .license-bar b{color:#22dfa0}
+.local-bind-box{background:#0a1a2f;border:1px solid #2a5a8a;border-radius:12px;padding:14px;margin-bottom:10px}
+.local-bind-box .lb-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px;color:#8ba4c2}
+.local-bind-box .lb-row b{color:#7dd3fc}
 </style>
 </head>
 <body>
@@ -148,7 +153,8 @@ body{background:#080f1e;color:#fff;min-height:100vh}
       <div id="activateMsg" class="activate-status"></div>
       <div class="sub" style="margin-top:14px;font-size:11px;color:#4a6a8a">
         测试激活码：SN-7K9Q-2M4X-8B3V-6H1P（永久）<br>
-        SN-3F8N-5T2W-9C6R-1Y4D（7天）
+        SN-3F8N-5T2W-9C6R-1Y4D（7天）<br>
+        SN-6J2L-9P4Z-3G7S-8K5M（30天）
       </div>
     </div>
   </div>
@@ -179,7 +185,7 @@ body{background:#080f1e;color:#fff;min-height:100vh}
   <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
 </div>
 
-<!-- 我的微信自定义抢包设置（仅保留一个输入框） -->
+<!-- 我的微信本轮抢包金额（仅一个输入框） -->
 <div class="title">📱 我的微信 · 本轮抢包金额</div>
 <div class="card">
   <div class="row" style="border:0"><span>我的微信备注/微信号</span></div>
@@ -270,6 +276,20 @@ body{background:#080f1e;color:#fff;min-height:100vh}
 <section id="adminPage" class="hidden">
 <div class="header"><h1>⚙ 授权管理后台</h1><p>LICENSE ADMINISTRATION · 一次性激活码</p></div>
 <div class="page">
+
+<!-- 当前本机绑定与解绑 -->
+<div class="title">📌 当前本机授权（可随时解绑）</div>
+<div class="card">
+  <div class="local-bind-box" id="localBindBox">
+    <div class="lb-row"><span>本机设备ID</span><b id="adminLocalDevice">—</b></div>
+    <div class="lb-row"><span>当前绑定激活码</span><b id="adminLocalCode">未绑定</b></div>
+    <div class="lb-row"><span>授权类型</span><b id="adminLocalType">—</b></div>
+    <div class="lb-row"><span>绑定时间</span><b id="adminLocalTime">—</b></div>
+  </div>
+  <button class="btn red" onclick="unbindCurrentDevice()">🔓 解绑本设备（清除当前授权）</button>
+  <div id="unbindMsg" class="sub" style="margin-top:8px;min-height:16px"></div>
+</div>
+
 <div class="stats">
   <div class="stat"><b id="codeCount">0</b><span>激活码总数</span></div>
   <div class="stat"><b id="usedCount">0</b><span>已绑定</span></div>
@@ -291,7 +311,7 @@ body{background:#080f1e;color:#fff;min-height:100vh}
   <div id="generatedResult" class="sub" style="color:#22dfa0;margin-top:10px;min-height:16px"></div>
 </div>
 
-<div class="title">激活码列表（可禁用/解禁）</div>
+<div class="title">激活码列表（可禁用/解禁/解绑）</div>
 <div class="card">
   <div id="codeList" style="max-height:360px;overflow:auto">
     <div class="sub" style="text-align:center;padding:20px">暂无激活码</div>
@@ -340,6 +360,7 @@ function getDeviceId(){
 }
 function loadLicense(){try{const raw=localStorage.getItem(LICENSE_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
 function saveLicense(lic){localStorage.setItem(LICENSE_KEY,JSON.stringify(lic));}
+function clearLicense(){localStorage.removeItem(LICENSE_KEY);}
 
 function checkLicenseOnLoad(){
   const lic=loadLicense();
@@ -473,10 +494,26 @@ function backToMain(){
 function adminLogin(){const email=$('adminEmail').value.trim(),pwd=$('adminPassword').value.trim(),msg=$('adminMessage');if(_verifyAdmin(email,pwd)){$('adminLoginPage').classList.add('hidden');$('adminPage').classList.remove('hidden');$('adminEmail').value='';$('adminPassword').value='';msg.textContent='';renderAdmin();}else{msg.textContent='邮箱或密码错误';}}
 function adminLogout(){$('adminPage').classList.add('hidden');$('adminLoginPage').classList.add('hidden');backToMain();$('adminEmail').value='';$('adminPassword').value='';$('adminMessage').textContent='';}
 function generateCodes(){const count=Math.min(parseInt($('generateCount').value)||1,999);const duration=parseInt($('duration').value);const codes=loadCodes();for(let i=0;i<count;i++)codes.push({code:genCode(),used:false,banned:false,duration,createdAt:Date.now(),boundDevice:null});saveCodes(codes);codeList=codes;$('generatedResult').textContent=`已生成 ${count} 个一次性激活码（${duration===0?'永久':duration+'天'}）`;renderAdmin();}
+
 function renderAdmin(){
   const codes=loadCodes();codeList=codes;
   const total=codes.length,used=codes.filter(c=>c.used).length,banned=codes.filter(c=>c.banned).length,valid=codes.filter(c=>!c.used&&!c.banned).length;
   $('codeCount').textContent=total;$('usedCount').textContent=used;$('bannedCount').textContent=banned;$('validCount').textContent=valid;
+
+  // 本机授权信息
+  const lic=loadLicense();
+  $('adminLocalDevice').textContent=getDeviceId();
+  if(lic){
+    const rec=codes.find(c=>c.code===lic.code);
+    $('adminLocalCode').textContent=lic.code||'—';
+    $('adminLocalType').textContent=rec?(rec.duration===0?'永久':rec.duration+'天'):'未知';
+    $('adminLocalTime').textContent=new Date(lic.activatedAt).toLocaleString();
+  }else{
+    $('adminLocalCode').textContent='未绑定';
+    $('adminLocalType').textContent='—';
+    $('adminLocalTime').textContent='—';
+  }
+
   const listDiv=$('codeList');
   if(codes.length===0){listDiv.innerHTML='<div class="sub" style="text-align:center;padding:20px">暂无激活码</div>';return;}
   const sorted=[...codes].reverse();
@@ -486,10 +523,46 @@ function renderAdmin(){
     else if(c.used){statusClass='bound';statusText='已绑定';}
     const durText=c.duration===0?'永久':c.duration+'天';
     const devText=c.boundDevice?(' · '+c.boundDevice):'';
-    return `<div class="code-item"><div><div class="code-txt">${c.code}</div><div style="font-size:10px;color:#6a8aa8">${durText}${devText}</div></div><div style="display:flex;align-items:center"><span class="code-status ${statusClass}">${statusText}</span>${!c.used?`<button class="mini-btn ${c.banned?'unban':'ban'}" onclick="toggleBan('${c.code}')">${c.banned?'解禁':'禁用'}</button>`:''}</div></div>`;
+    return `<div class="code-item"><div><div class="code-txt">${c.code}</div><div style="font-size:10px;color:#6a8aa8">${durText}${devText}</div></div><div style="display:flex;align-items:center"><span class="code-status ${statusClass}">${statusText}</span>${c.used?`<button class="mini-btn unbind" onclick="unbindCode('${c.code}')">解绑</button>`:''}${!c.used?`<button class="mini-btn ${c.banned?'unban':'ban'}" onclick="toggleBan('${c.code}')">${c.banned?'解禁':'禁用'}</button>`:''}</div></div>`;
   }).join('');
 }
+
 function toggleBan(code){const codes=loadCodes();const rec=codes.find(c=>c.code===code);if(!rec)return;rec.banned=!rec.banned;saveCodes(codes);codeList=codes;renderAdmin();}
+
+/* 解绑指定激活码（清除其设备绑定，变回可用） */
+function unbindCode(code){
+  const codes=loadCodes();
+  const rec=codes.find(c=>c.code===code);
+  if(!rec)return;
+  rec.used=false;
+  rec.boundDevice=null;
+  rec.usedAt=null;
+  saveCodes(codes);
+  const lic=loadLicense();
+  if(lic && lic.code===code){ clearLicense(); }
+  renderAdmin();
+  $('unbindMsg').textContent='已解绑激活码：'+code+'，该码已恢复可用';
+  $('unbindMsg').style.color='#22dfa0';
+}
+
+/* 一键解绑当前本机设备 */
+function unbindCurrentDevice(){
+  const lic=loadLicense();
+  if(!lic){$('unbindMsg').textContent='当前本机未绑定任何激活码';$('unbindMsg').style.color='#ffbd59';return;}
+  const code=lic.code;
+  const codes=loadCodes();
+  const rec=codes.find(c=>c.code===code);
+  if(rec){
+    rec.used=false;
+    rec.boundDevice=null;
+    rec.usedAt=null;
+    saveCodes(codes);
+  }
+  clearLicense();
+  $('unbindMsg').textContent='✅ 本机已解绑，激活码 '+code+' 已恢复可用，可重新输入任意激活码。';
+  $('unbindMsg').style.color='#22dfa0';
+  renderAdmin();
+}
 
 /* ===== 隐蔽管理员入口：三击 / 长按 ===== */
 (function(){
