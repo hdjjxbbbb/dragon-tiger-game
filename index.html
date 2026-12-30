@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>闪电助手</title>
+<title>微信红包助手</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,"Microsoft YaHei",sans-serif}
 body{background:#080f1e;color:#fff;min-height:100vh}
@@ -11,9 +11,10 @@ button,input,select{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
 .page{max-width:600px;margin:auto;padding:18px}
-.header{padding:25px 20px;background:linear-gradient(135deg,#102b4c,#101827);border-bottom:1px solid #244568}
-.header h1{font-size:24px}
-.header p{color:#82a7d0;font-size:12px;margin-top:8px}
+.header{padding:22px 20px;background:linear-gradient(135deg,#102b4c,#101827);border-bottom:1px solid #244568;display:flex;align-items:center;gap:12px}
+.header-icon{width:42px;height:42px;flex-shrink:0}
+.header h1{font-size:22px}
+.header p{color:#82a7d0;font-size:12px;margin-top:4px}
 .card{background:#111e31;border:1px solid #243c59;border-radius:15px;padding:18px;margin-bottom:15px}
 .title{font-size:17px;font-weight:bold;margin:20px 0 13px}
 .sub{font-size:12px;color:#8ba4c2}
@@ -24,9 +25,9 @@ button{cursor:pointer;border:0}
 .btn.gray{background:#263c57}
 .activation{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .activation-box{width:100%;max-width:400px;background:linear-gradient(145deg,#142c4c,#091426);border:1px solid #087bd7;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 0 35px #0066aa33}
-.logo{font-size:65px;margin-bottom:15px}
+.logo{margin-bottom:12px;display:flex;justify-content:center}
 .activation-box h2{font-size:25px}
-.activation-box p{font-size:10px;color:#75a9d7;margin:10px 0 25px}
+.activation-box p{font-size:10px;color:#75a9d7;margin:8px 0 22px}
 .message{font-size:12px;color:#ffbd59;margin-top:15px;min-height:18px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .stat{background:#192b43;padding:18px 10px;border-radius:12px;text-align:center}
@@ -34,7 +35,7 @@ button{cursor:pointer;border:0}
 .stat span{font-size:12px;color:#8da8c7}
 .row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #26374c;font-size:13px}
 .row:last-child{border:0}
-.log{height:200px;overflow:auto;background:#050d18;padding:12px;border-radius:9px;color:#7dd3fc;font-size:11px;line-height:1.8;font-family:Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all}
+.log{height:280px;overflow:auto;background:#050d18;padding:12px;border-radius:9px;color:#7dd3fc;font-size:11px;line-height:1.8;font-family:Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all}
 .log div{border-bottom:1px solid #0d1f33;padding:1px 0}
 .log .cmd{color:#22dfa0}
 .log .ok{color:#7dd3fc}
@@ -74,11 +75,9 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 .mini-btn.ban{background:#5a1f1f;color:#ff9a9a;border:1px solid #a33}
 .mini-btn.unban{background:#1f4a3a;color:#9affc0;border:1px solid #3a8}
 
-.poll-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.poll-dot{width:8px;height:8px;border-radius:50%;background:#2a4a6a;flex-shrink:0}
+.poll-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2a4a6a;margin-right:6px;vertical-align:middle}
 .poll-dot.active{background:#00e3a0;box-shadow:0 0 8px #00e3a0;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.poll-text{font-size:12px;color:#8ba4c2;font-family:Consolas,monospace}
 </style>
 </head>
 
@@ -87,9 +86,39 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 <!-- 用户激活页面 -->
 <section id="activationPage" class="activation">
 <div class="activation-box">
-    <div class="logo">⚡</div>
-    <h2>闪电助手</h2>
-    <p>LIGHTNING ASSISTANT</p>
+    <div class="logo">
+        <!-- 微信风格月球小人图标 -->
+        <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+            <defs>
+                <radialGradient id="moonGrad" cx="35%" cy="30%" r="75%">
+                    <stop offset="0%" stop-color="#5ee39b"/>
+                    <stop offset="60%" stop-color="#1f9d5c"/>
+                    <stop offset="100%" stop-color="#0b5a35"/>
+                </radialGradient>
+                <radialGradient id="moonDark" cx="70%" cy="75%" r="60%">
+                    <stop offset="0%" stop-color="#073b23"/>
+                    <stop offset="100%" stop-color="#041f13"/>
+                </radialGradient>
+            </defs>
+            <!-- 月球本体 -->
+            <circle cx="50" cy="50" r="42" fill="url(#moonDark)"/>
+            <circle cx="46" cy="46" r="38" fill="url(#moonGrad)"/>
+            <!-- 月球表面的暗影/环形山 -->
+            <circle cx="30" cy="34" r="6" fill="#0b5a35" opacity="0.5"/>
+            <circle cx="63" cy="60" r="8" fill="#0b5a35" opacity="0.4"/>
+            <circle cx="55" cy="28" r="4" fill="#0b5a35" opacity="0.45"/>
+            <circle cx="26" cy="62" r="5" fill="#0b5a35" opacity="0.35"/>
+            <!-- 月球上的小人 -->
+            <circle cx="50" cy="36" r="7" fill="#0a2f1c"/>
+            <path d="M42 52 C42 44, 58 44, 58 52 L58 66 C58 70, 42 70, 42 66 Z" fill="#0a2f1c"/>
+            <rect x="45" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
+            <rect x="51" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
+            <!-- 小人手里的小红包点 -->
+            <circle cx="41" cy="56" r="3" fill="#ff5a5a"/>
+        </svg>
+    </div>
+    <h2>微信红包助手</h2>
+    <p>WECHAT RED PACKET ASSISTANT</p>
     <div style="color:#24c9ff;margin-bottom:12px">软件授权验证</div>
     <input id="activationCode" class="input" placeholder="请输入一次性激活码" autocomplete="off">
     <button class="btn" onclick="activate()">立即激活</button>
@@ -101,8 +130,22 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 <!-- 用户主界面 -->
 <section id="mainPage" class="hidden">
 <div class="header">
-    <h1>⚡ 闪电助手</h1>
-    <p>LIGHTNING ASSISTANT · 极速响应</p>
+    <svg class="header-icon" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="42" fill="#041f13"/>
+        <circle cx="46" cy="46" r="38" fill="#1f9d5c"/>
+        <circle cx="30" cy="34" r="6" fill="#0b5a35" opacity="0.5"/>
+        <circle cx="63" cy="60" r="8" fill="#0b5a35" opacity="0.4"/>
+        <circle cx="55" cy="28" r="4" fill="#0b5a35" opacity="0.45"/>
+        <circle cx="50" cy="36" r="7" fill="#0a2f1c"/>
+        <path d="M42 52 C42 44, 58 44, 58 52 L58 66 C58 70, 42 70, 42 66 Z" fill="#0a2f1c"/>
+        <rect x="45" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
+        <rect x="51" y="64" width="4" height="10" rx="2" fill="#0a2f1c"/>
+        <circle cx="41" cy="56" r="3" fill="#ff5a5a"/>
+    </svg>
+    <div>
+        <h1>微信红包助手</h1>
+        <p>WECHAT RED PACKET ASSISTANT · 极速响应</p>
+    </div>
 </div>
 <div class="page">
 <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px">
@@ -117,18 +160,15 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 </div>
 
 <button class="big-run" id="bigRunBtn" onclick="toggleSniper()">⚡ 一键开启秒抢</button>
-<div class="sub" style="text-align:center;margin-bottom:8px" id="runHint">点击后开始持续轮询监听</div>
-
-<div class="poll-bar">
-    <div class="poll-dot" id="pollDot"></div>
-    <div class="poll-text" id="pollText">监听未启动</div>
+<div class="sub" style="text-align:center;margin-bottom:8px" id="runHint">
+    <span class="poll-dot" id="pollDot"></span><span id="pollText">点击后开始持续轮询监听</span>
 </div>
 
 <div class="stats">
-    <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
     <div class="stat"><b id="received">0</b><span>命中次数</span></div>
     <div class="stat"><b id="today">0</b><span>今日红包</span></div>
     <div class="stat"><b id="amount">0.00</b><span>累计金额（元）</span></div>
+    <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
 </div>
 
 <div class="title">⚙ 秒抢参数</div>
@@ -161,8 +201,8 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 <div class="title">📋 运行日志</div>
 <div class="card">
     <div class="log" id="logs">
-        <div class="dim">[00:00:00.000] # 闪电助手引擎 v2.0 · 等待启动</div>
-        <div class="dim">[00:00:00.001] # 输入 "run" 开始轮询</div>
+        <div class="dim">[00:00:00.000] # 微信红包助手引擎 v2.0 · 等待启动</div>
+        <div class="dim">[00:00:00.001] # 点击「一键开启秒抢」开始轮询</div>
     </div>
     <button class="btn gray" onclick="clearLogs()">清空日志</button>
 </div>
@@ -177,7 +217,7 @@ input:checked+.slider:before{transform:translateX(24px);background:#fff}
 </div>
 
 <button class="btn red" onclick="logout()">退出授权</button>
-<div class="footer">LIGHTNING ASSISTANT · V2.0</div>
+<div class="footer">WECHAT RED PACKET ASSISTANT · V2.0</div>
 </div>
 </section>
 
@@ -284,7 +324,6 @@ let hitCooldown = 0;
 const STORAGE_KEY = 'rps_codes_v2';
 const DEVICE_KEY = 'rps_device_id';
 
-/* 设备指纹：首次生成后持久化，用于一码一设备绑定 */
 function getDeviceId() {
     let id = localStorage.getItem(DEVICE_KEY);
     if (!id) {
@@ -306,7 +345,6 @@ let codeList = loadCodes();
 
 function $(id) { return document.getElementById(id); }
 
-/* 日志：带颜色/标签 */
 function addLog(msg, cls) {
     const logs = $('logs');
     if (!logs) return;
@@ -326,7 +364,6 @@ function clearLogs() {
     $('logs').innerHTML = '<div class="dim">[--:--:--.---] # 日志已清空</div>';
 }
 
-/* 激活码：SN-XXXX-XXXX-XXXX-XXXX 随机，无规律 */
 function genCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const seg = () => {
@@ -352,16 +389,11 @@ function activate() {
 
     const devId = getDeviceId();
 
-    // 一码一设备逻辑：
-    // - 已绑定且绑定的不是本机 → 拒绝
-    // - 已绑定且绑定的是本机 → 允许再次进入（不消耗）
-    // - 未绑定 → 首次激活，绑定本机
     if (rec.used) {
         if (rec.boundDevice && rec.boundDevice !== devId) {
             msg.textContent = '该激活码已绑定其他设备，无法使用';
             return;
         }
-        // 绑定本机，允许进入
     } else {
         rec.used = true;
         rec.usedAt = Date.now();
@@ -388,7 +420,6 @@ function activate() {
     addLog('点击「一键开启秒抢」开始轮询监听', 'dim');
 }
 
-/* 退出授权：只退出界面，不解除设备绑定，下次同设备可直接用原码进入 */
 function logout() {
     if (isRunning) toggleSniper();
     $('mainPage').classList.add('hidden');
@@ -409,8 +440,8 @@ function toggleSniper() {
         isRunning = true;
         btn.textContent = '⏹ 停止秒抢';
         btn.classList.add('running');
-        hint.textContent = '⚡ 持续轮询监听中...';
         $('pollDot').classList.add('active');
+        $('pollText').textContent = '持续轮询监听中...';
         addLog('>>> 启动监听线程 ... OK', 'cmd');
         addLog('>>> 加载模块: notify_listener / packet_parser / auto_grabber', 'dim');
         addLog('>>> 参数: ratio=' + ratio + '% tail=' + (tailSelected === null ? 'any' : tailSelected), 'dim');
@@ -419,7 +450,6 @@ function toggleSniper() {
         isRunning = false;
         btn.textContent = '⚡ 一键开启秒抢';
         btn.classList.remove('running');
-        hint.textContent = '点击后开始持续轮询监听';
         $('pollDot').classList.remove('active');
         $('pollText').textContent = '监听已停止 · 共轮询 ' + pollCount + ' 次';
         addLog('>>> 监听线程已停止 (SIGTERM)', 'warn');
@@ -427,7 +457,6 @@ function toggleSniper() {
     }
 }
 
-/* 伪代码片段库：让日志看起来像在跑检测脚本 */
 const CODE_FRAGMENTS = [
     'fn scan_notify_queue() -> Vec<Msg> { ... }',
     'let now = SystemTime::now(); // check window',
@@ -483,7 +512,6 @@ function pollOnce() {
     pollCount++;
     $('total').textContent = pollCount;
 
-    // 状态栏文字
     const now = new Date();
     const t = now.getHours().toString().padStart(2,'0') + ':' +
               now.getMinutes().toString().padStart(2,'0') + ':' +
@@ -491,15 +519,14 @@ function pollOnce() {
     const st = POLL_STATUS[Math.floor(Math.random() * POLL_STATUS.length)].replace('{n}', pollCount);
     $('pollText').textContent = st + ' · ' + t;
 
-    // 每次轮询输出 1~2 行“代码感”日志
-    const lines = 1 + Math.floor(Math.random() * 2);
+    // 每次轮询输出 2~3 行代码日志，强化“跑代码”效果
+    const lines = 2 + Math.floor(Math.random() * 2);
     for (let i = 0; i < lines; i++) {
         const frag = CODE_FRAGMENTS[Math.floor(Math.random() * CODE_FRAGMENTS.length)]
             .replace('{n}', pollCount);
-        addLog('[#' + pollCount + '] ' + frag, Math.random() < 0.15 ? 'dim' : 'ok');
+        addLog('[#' + pollCount + '] ' + frag, Math.random() < 0.18 ? 'dim' : 'ok');
     }
 
-    // 命中概率极低：约每 200~400 次轮询才可能命中一次
     if (hitCooldown > 0) { hitCooldown--; return; }
     const hitChance = 1 / (200 + Math.floor(Math.random() * 200));
     if (Math.random() < hitChance) {
@@ -682,7 +709,6 @@ window.onload = function() {
 
     let codes = loadCodes();
     if (codes.length === 0) {
-        // 预置 3 个演示用长激活码（无规律）
         codes = [
             { code: 'SN-7K9Q-2M4X-8B3V-6H1P', used: false, banned: false, duration: 0, createdAt: Date.now(), boundDevice: null },
             { code: 'SN-3F8N-5T2W-9C6R-1Y4D', used: false, banned: false, duration: 7, createdAt: Date.now(), boundDevice: null },
