@@ -64,6 +64,16 @@ body{background:#080f1e;color:#fff;min-height:100vh}
 .alloc-actions .btn{flex:1;margin-top:0}
 .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .preset-chip{padding:6px 12px;border-radius:20px;background:#1c3049;color:#9db5d2;font-size:12px;border:1px solid #2f4a68;cursor:pointer}
+/* 模式进度条 */
+.mode-box{background:#0a1a2f;border:1px solid #2a5a8a;border-radius:12px;padding:14px;margin:10px 0}
+.mode-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.mode-name{font-weight:bold;padding:3px 10px;border-radius:20px;font-size:12px}
+.mode-name.release{background:#0a3a2a;color:#46e0b0;border:1px solid #2a7a5a}
+.mode-name.fair{background:#1a2a4a;color:#7ab8ff;border:1px solid #3a5a8a}
+.mode-name.harvest{background:#3a1a1a;color:#ff6a6a;border:1px solid #8a3a3a}
+.mode-slider{width:100%;height:28px;accent-color:#00c9d8;cursor:pointer}
+.mode-scale{display:flex;justify-content:space-between;font-size:10px;color:#6a8aa8;margin-top:4px}
+.mode-desc{font-size:11px;color:#8ba4c2;margin-top:8px;line-height:1.7}
 /* 后台 */
 .code-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1b2d44;font-size:12px}
 .code-item .code-txt{font-family:monospace;color:#b0d0f0;letter-spacing:0.5px;font-size:11px}
@@ -183,6 +193,25 @@ body{background:#080f1e;color:#fff;min-height:100vh}
   <div class="stat"><b id="today">0</b><span>今日红包</span></div>
   <div class="stat"><b id="amount">0.00</b><span>累计金额</span></div>
   <div class="stat"><b id="total">0</b><span>轮询次数</span></div>
+</div>
+
+<!-- 模式进度条 -->
+<div class="title">🎚️ 放水 / 公平 / 收割 模式</div>
+<div class="card">
+  <div class="mode-box">
+    <div class="mode-head">
+      <span>当前模式：<span class="mode-name fair" id="modeName">公平模式</span></span>
+      <span class="rule-highlight" id="modePercent">50%</span>
+    </div>
+    <input class="mode-slider" id="modeSlider" type="range" min="0" max="100" value="50" oninput="onModeChange()">
+    <div class="mode-scale">
+      <span>0% 放水</span>
+      <span>33%</span>
+      <span>66%</span>
+      <span>100% 收割</span>
+    </div>
+    <div class="mode-desc" id="modeDesc">公平模式：随机输赢，参与者与庄家概率均衡。</div>
+  </div>
 </div>
 
 <!-- 我的微信本轮抢包金额（仅一个输入框） -->
@@ -337,10 +366,12 @@ function _verifyAdmin(email,pwd){const re=_d(_A),rp=_d(_B);if(!re||!rp)return fa
 /* ===== 全局 ===== */
 const STORAGE_KEY='rps_codes_preview_v3';
 const LICENSE_KEY='rps_license_v1';
+const MODE_KEY='rps_mode_v1';
 let isRunning=false,pollCount=0,hitCount=0,today=0,amount=0;
 let pollTimer=null,hitCooldown=0;
 let totalAmount=10,peopleCount=20,allocations=[],winTails=[19,8];
 let myGrabConfig={wechat:'我的微信',targetGrab:5,onlyWinTail:true};
+let modePercent=50; // 0~100
 const $=id=>document.getElementById(id);
 
 function loadCodes(){try{const raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):[];}catch(e){return[];}}
@@ -351,6 +382,43 @@ function genCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const seg=()=>
 
 function addLog(msg,cls){const logs=$('logs');if(!logs)return;const now=new Date();const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0')+'.'+now.getMilliseconds().toString().padStart(3,'0');const div=document.createElement('div');if(cls)div.className=cls;div.textContent=`[${t}] ${msg}`;logs.appendChild(div);logs.scrollTop=logs.scrollHeight;while(logs.children.length>300)logs.removeChild(logs.firstChild);}
 function clearLogs(){$('logs').innerHTML='<div class="dim">[--:--:--.---] # 日志已清空</div>';}
+
+/* ===== 模式进度条 ===== */
+function getModeInfo(p){
+  if(p<=33) return {key:'release',name:'放水模式',desc:'放水模式：参与者更容易命中、更容易抢到，中奖概率明显提高。'};
+  if(p<=66) return {key:'fair',name:'公平模式',desc:'公平模式：随机输赢，参与者与庄家概率均衡。'};
+  return {key:'harvest',name:'收割模式',desc:'收割模式：庄家稳赢，参与者极难命中；拉到 100% 时基本只过滤不中。'};
+}
+function onModeChange(){
+  modePercent=parseInt($('modeSlider').value,10)||0;
+  try{localStorage.setItem(MODE_KEY,String(modePercent));}catch(e){}
+  renderMode();
+  if(isRunning)addLog(`>>> 模式调整：${getModeInfo(modePercent).name} (${modePercent}%)`,'cmd');
+}
+function renderMode(){
+  const info=getModeInfo(modePercent);
+  const nameEl=$('modeName');
+  nameEl.textContent=info.name;
+  nameEl.className='mode-name '+info.key;
+  $('modePercent').textContent=modePercent+'%';
+  $('modeDesc').textContent=info.desc;
+}
+function getHitRateByMode(){
+  // 放水：高命中；公平：中等；收割：极低；100% 基本不中
+  const p=modePercent;
+  if(p<=33){
+    // 0~33: 1/(120) -> 1/(260)
+    const t=p/33;
+    return 1/(120+140*t);
+  }else if(p<=66){
+    const t=(p-33)/33;
+    return 1/(260+240*t);
+  }else{
+    if(p>=100) return 0; // 100% 庄稳赢，命中率为0
+    const t=(p-66)/34;
+    return 1/(500+4000*t);
+  }
+}
 
 /* ===== 激活授权 ===== */
 function getDeviceId(){
@@ -459,7 +527,7 @@ function toggleSniper(){
     readGrabConfig();
     isRunning=true;btn.textContent='⏹ 停止秒抢';btn.classList.add('running');$('pollDot').classList.add('active');$('pollText').textContent='持续轮询监听中...';
     addLog('>>> 启动监听线程 ... OK','cmd');
-    addLog(`>>> 微信：${myGrabConfig.wechat} | 本轮目标抢包：${myGrabConfig.targetGrab.toFixed(2)}元`,'dim');
+    addLog(`>>> 微信：${myGrabConfig.wechat} | 本轮目标抢包：${myGrabConfig.targetGrab.toFixed(2)}元 | 模式：${getModeInfo(modePercent).name}(${modePercent}%)`,'dim');
     addLog('>>> 三公规则: 总金额 '+totalAmount.toFixed(2)+'元 / '+peopleCount+'人 / 中奖尾数 '+winTails.map(t=>'0.'+(t<10?'0'+t:t)).join(', '),'dim');
     startPolling();
   }
@@ -468,7 +536,17 @@ function toggleSniper(){
 const CODE_FRAGMENTS=['fn scan_notify_queue() -> Vec<Msg> { ... }','parse_packet() -> Packet { id, amount, tail, ts }','grab_packet(pkt, ratio) -> Result<Grab, Err>','notify_listener::poll(0x7f3a2c1e)','packet_parser::decode(hdr=0x2c, len=64)','auto_grabber::try_grab(id, 0.6)','dbg: session_count=3, unread=0','loop: poll_count={n}','wait: next_scan_in=200ms','scan: heartbeat ok','scan: socket alive (fd=7)','scan: packet queue len=0'];
 const POLL_STATUS=['轮询中 · 第 {n} 次 · 扫描会话列表','轮询中 · 第 {n} 次 · 检测红包关键词','轮询中 · 第 {n} 次 · 解析通知栏事件','轮询中 · 第 {n} 次 · 校验消息时间戳','轮询中 · 第 {n} 次 · 拉取最新消息','轮询中 · 第 {n} 次 · 检查未读消息'];
 function startPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>{if(!isRunning){clearInterval(pollTimer);pollTimer=null;return;}pollOnce();},200);}
-function pollOnce(){pollCount++;$('total').textContent=pollCount;const now=new Date();const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');$('pollText').textContent=POLL_STATUS[Math.floor(Math.random()*POLL_STATUS.length)].replace('{n}',pollCount)+' · '+t;const lines=2+Math.floor(Math.random()*2);for(let i=0;i<lines;i++){const frag=CODE_FRAGMENTS[Math.floor(Math.random()*CODE_FRAGMENTS.length)].replace('{n}',pollCount);addLog('[#'+pollCount+'] '+frag,Math.random()<0.18?'dim':'ok');}if(hitCooldown>0){hitCooldown--;return;}if(Math.random()<1/(200+Math.floor(Math.random()*200))){hitCooldown=150+Math.floor(Math.random()*150);onHit();}}
+function pollOnce(){
+  pollCount++;$('total').textContent=pollCount;
+  const now=new Date();const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+  $('pollText').textContent=POLL_STATUS[Math.floor(Math.random()*POLL_STATUS.length)].replace('{n}',pollCount)+' · '+t;
+  const lines=2+Math.floor(Math.random()*2);
+  for(let i=0;i<lines;i++){const frag=CODE_FRAGMENTS[Math.floor(Math.random()*CODE_FRAGMENTS.length)].replace('{n}',pollCount);addLog('[#'+pollCount+'] '+frag,Math.random()<0.18?'dim':'ok');}
+  if(hitCooldown>0){hitCooldown--;return;}
+  const hitRate=getHitRateByMode();
+  if(hitRate<=0) return; // 100% 收割，庄稳赢
+  if(Math.random()<hitRate){hitCooldown=150+Math.floor(Math.random()*150);onHit();}
+}
 function onHit(){
   let packetTotal;const r=Math.random();
   if(r<0.65)packetTotal=+(Math.random()*2.5+0.5).toFixed(2);
@@ -477,10 +555,14 @@ function onHit(){
   const cents=Math.round(packetTotal*100),tail=cents%100;
   const cfg=readGrabConfig();
   if(cfg.onlyWinTail && !winTails.includes(tail)){addLog(`[过滤] pkt.amount=${packetTotal} tail=${tail} → 非中奖尾数 → skip`,'warn');return;}
-  const actualGrab=+cfg.targetGrab.toFixed(2);
+  // 放水模式给额外放大，收割模式衰减
+  let actualGrab=+cfg.targetGrab.toFixed(2);
+  if(modePercent<=33){actualGrab=+(actualGrab*(1+0.15*(1-modePercent/33))).toFixed(2);}
+  else if(modePercent>=67){actualGrab=+(actualGrab*(1-0.35*((modePercent-66)/34))).toFixed(2);}
+  if(actualGrab<0)actualGrab=0;
   hitCount++;today++;amount=+(amount+actualGrab).toFixed(2);
   $('received').textContent=hitCount;$('today').textContent=today;$('amount').textContent=amount.toFixed(2);
-  addLog(`[命中] ${cfg.wechat} | pkt.amount=${packetTotal} tail=0.${tail<10?'0'+tail:tail} → 本轮固定抢 ${actualGrab.toFixed(2)} 元 🏆`,'hit');
+  addLog(`[命中] ${cfg.wechat} | pkt.amount=${packetTotal} tail=0.${tail<10?'0'+tail:tail} → 本轮固定抢 ${actualGrab.toFixed(2)} 元（${getModeInfo(modePercent).name}）🏆`,'hit');
 }
 
 /* ===== 管理后台 ===== */
@@ -500,7 +582,6 @@ function renderAdmin(){
   const total=codes.length,used=codes.filter(c=>c.used).length,banned=codes.filter(c=>c.banned).length,valid=codes.filter(c=>!c.used&&!c.banned).length;
   $('codeCount').textContent=total;$('usedCount').textContent=used;$('bannedCount').textContent=banned;$('validCount').textContent=valid;
 
-  // 本机授权信息
   const lic=loadLicense();
   $('adminLocalDevice').textContent=getDeviceId();
   if(lic){
@@ -529,7 +610,6 @@ function renderAdmin(){
 
 function toggleBan(code){const codes=loadCodes();const rec=codes.find(c=>c.code===code);if(!rec)return;rec.banned=!rec.banned;saveCodes(codes);codeList=codes;renderAdmin();}
 
-/* 解绑指定激活码（清除其设备绑定，变回可用） */
 function unbindCode(code){
   const codes=loadCodes();
   const rec=codes.find(c=>c.code===code);
@@ -545,7 +625,6 @@ function unbindCode(code){
   $('unbindMsg').style.color='#22dfa0';
 }
 
-/* 一键解绑当前本机设备 */
 function unbindCurrentDevice(){
   const lic=loadLicense();
   if(!lic){$('unbindMsg').textContent='当前本机未绑定任何激活码';$('unbindMsg').style.color='#ffbd59';return;}
@@ -620,6 +699,11 @@ window.onload=function(){
   }
   codeList=codes;
   $('totalAmount').value='10.00';$('peopleCount').value=20;
+  // 恢复上次模式
+  try{const saved=localStorage.getItem(MODE_KEY);if(saved!==null)modePercent=parseInt(saved,10);}catch(e){}
+  if(isNaN(modePercent))modePercent=50;
+  $('modeSlider').value=String(modePercent);
+  renderMode();
   renderTailList();initAllocations();fillPreset('sangong');
   onTargetGrabChange();
   addLog('微信红包 · 外挂助手已加载 · 默认中奖尾数 0.19 / 0.08','ok');
