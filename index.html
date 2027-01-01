@@ -902,7 +902,8 @@ const CONTRACT_BYTECODE = "0x608060405234801562000010575f80fd5b5060405162002f8e3
 async function deployToken(params) {
   showStatus("正在发起代币部署交易，请签名。仅需支付 BNB Gas 费。");
 
-  const supply = ethers.parseUnits(params.supply, 18);
+  const supply = BigInt(params.supply);
+
   const factory = new ethers.ContractFactory(tokenABI, CONTRACT_BYTECODE, signer);
   const contract = await factory.deploy(params.name, params.symbol, supply);
 
