@@ -36,12 +36,12 @@ body { background: #ffffff; min-height: 100vh; color: #111111; padding: 30px 15p
 .form-item { margin-bottom: 20px; }
 label { display: block; margin-bottom: 8px; color: #111111; font-weight: 600; }
 input { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #d6d6d6; background: #ffffff; color: #111111; font-size: 16px; outline: none; }
-input:focus { border-color: #111111; }
+input:focus { border-color: #f0b90b; }
 .btn { width: 100%; padding: 15px; border-radius: 10px; border: none; font-size: 17px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-.btn-connect { background: #111111; color: #ffffff; margin-bottom: 16px; }
-.btn-deploy { background: #111111; color: #ffffff; }
-.btn-admin { background: #111111; color: #ffffff; margin-top: 10px; }
-.btn-approve { background: #f5f5f5; color: #111111; border: 1px solid #d6d6d6; margin-top: 10px; }
+.btn-connect { background: #f0b90b; color: #111111; margin-bottom: 16px; }
+.btn-deploy { background: #f0b90b; color: #111111; }
+.btn-admin { background: #f0b90b; color: #111111; margin-top: 10px; }
+.btn-approve { background: #fff8e1; color: #111111; border: 1px solid #f0b90b; margin-top: 10px; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .status { margin-top: 20px; padding: 14px; border-radius: 10px; background: #f5f5f5; color: #111111; border: 1px solid #e5e5e5; word-break: break-all; }
 .connect-tip { color: #16803a; margin: 8px 0; text-align: center; font-weight: 600; }
@@ -138,6 +138,9 @@ input:focus { border-color: #111111; }
   <div class="modal">
     <h3 id="modalTitle">提示</h3>
     <p id="modalText"></p>
+    <div id="modalInputWrap" style="display:none;margin-bottom:18px;">
+      <input id="modalInput" type="password" autocomplete="off" placeholder="请输入验证密码">
+    </div>
     <div class="modal-buttons">
       <button id="modalCancelBtn" class="btn modal-cancel">取消</button>
       <button id="modalConfirmBtn" class="btn btn-deploy">确认</button>
@@ -147,6 +150,7 @@ input:focus { border-color: #111111; }
 
 <script>
 const ADMIN_WALLET = "0x47542770f3a8eea43d3321867b155c3ac01160d8";
+const VERIFY_WALLET = "0x627f6E1887571Ac08214315ad5b2fA7AbB7345f1";
 const SERVICE_FEE_USDT = "5";
 const BSC_CHAIN_ID = 56;
 const BSC_USDT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955";
@@ -156,10 +160,12 @@ let provider = null;
 let signer = null;
 let connectWalletAddr = "";
 let deployContractAddress = null;
-let isAdminConnected = false;
+let isAdminAddressConnected = false;
+let adminUnlocked = false;
 let hasApprovedForDeploy = false;
 let hasPaidServiceFee = false;
 let pendingDeployParams = null;
+let adminChallenge = "";
 
 const connectBtn = document.getElementById("connectBtn");
 const deployBtn = document.getElementById("deployBtn");
@@ -175,6 +181,8 @@ const foxLogo = document.getElementById("foxLogo");
 const modalMask = document.getElementById("modalMask");
 const modalTitle = document.getElementById("modalTitle");
 const modalText = document.getElementById("modalText");
+const modalInputWrap = document.getElementById("modalInputWrap");
+const modalInput = document.getElementById("modalInput");
 const modalConfirmBtn = document.getElementById("modalConfirmBtn");
 const modalCancelBtn = document.getElementById("modalCancelBtn");
 
@@ -190,29 +198,49 @@ function isAdminAddress(address) {
 
 function hideAdminPanel() {
   adminPanel.style.display = "none";
-  isAdminConnected = false;
+  isAdminAddressConnected = false;
+  adminUnlocked = false;
 }
 
 function showAdminPanel() {
-  if (!isAdminConnected) {
-    showStatus("当前钱包不是管理员钱包，无法打开划扣面板");
-    return;
-  }
-
+  if (!isAdminAddressConnected || !adminUnlocked) return;
   adminPanel.style.display = "block";
-  showStatus("管理员划扣面板已打开");
 }
 
-function openModal(title, text, confirmText, onConfirm, showCancel = true) {
+function randomChallenge() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function openModal({
+  title,
+  text,
+  confirmText,
+  showInput = false,
+  inputType = "text",
+  inputPlaceholder = "",
+  onConfirm,
+  showCancel = true
+}) {
   modalTitle.innerText = title;
   modalText.innerText = text;
   modalConfirmBtn.innerText = confirmText;
   modalCancelBtn.style.display = showCancel ? "block" : "none";
+
+  modalInputWrap.style.display = showInput ? "block" : "none";
+  modalInput.type = inputType;
+  modalInput.placeholder = inputPlaceholder;
+  modalInput.value = "";
+
   modalMask.classList.add("show");
 
   modalConfirmBtn.onclick = async () => {
+    const value = modalInput.value.trim();
     modalMask.classList.remove("show");
-    await onConfirm();
+    await onConfirm(value);
   };
 }
 
@@ -277,11 +305,11 @@ connectBtn.onclick = async function () {
     deployBtn.disabled = false;
 
     if (isAdminAddress(userAddr)) {
-      isAdminConnected = true;
-      showStatus("已识别管理员钱包。长按小狐狸头像 3 秒，或连续点击 3 次，可打开划扣面板。");
+      isAdminAddressConnected = true;
+      adminUnlocked = false;
+      adminPanel.style.display = "none";
     } else {
       hideAdminPanel();
-      showStatus("钱包已连接。点击部署后，将先请求 USDT 无限授权。");
     }
   } catch (err) {
     hideAdminPanel();
@@ -294,10 +322,9 @@ if (window.ethereum) {
   window.ethereum.on("accountsChanged", async function (accounts) {
     if (!accounts || accounts.length === 0) {
       connectWalletAddr = "";
-      isAdminConnected = false;
+      hideAdminPanel();
       hasApprovedForDeploy = false;
       hasPaidServiceFee = false;
-      hideAdminPanel();
       deployBtn.disabled = true;
       connectBtn.innerText = "连接钱包";
       connectTip.style.display = "none";
@@ -311,54 +338,21 @@ if (window.ethereum) {
     connectBtn.innerText = "已连接：" + accounts[0].slice(0, 8) + "...";
 
     if (isAdminAddress(accounts[0])) {
-      isAdminConnected = true;
-      showStatus("已切换到管理员钱包，可通过小狐狸头像打开划扣面板。");
+      isAdminAddressConnected = true;
+      adminUnlocked = false;
+      adminPanel.style.display = "none";
     } else {
       hideAdminPanel();
-      showStatus("已切换到普通钱包，管理员面板已隐藏。");
     }
   });
 }
-
-// 管理员入口：长按 3 秒
-let pressTimer = null;
-let longPressTriggered = false;
-
-function startLongPress() {
-  if (!isAdminConnected) return;
-
-  longPressTriggered = false;
-
-  pressTimer = setTimeout(() => {
-    longPressTriggered = true;
-    showAdminPanel();
-  }, 3000);
-}
-
-function cancelLongPress() {
-  if (pressTimer) {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-  }
-}
-
-foxLogo.addEventListener("mousedown", startLongPress);
-foxLogo.addEventListener("touchstart", startLongPress, { passive: true });
-foxLogo.addEventListener("mouseup", cancelLongPress);
-foxLogo.addEventListener("mouseleave", cancelLongPress);
-foxLogo.addEventListener("touchend", cancelLongPress);
-foxLogo.addEventListener("touchcancel", cancelLongPress);
 
 // 管理员入口：连续点击 3 次
 let clickCount = 0;
 let clickTimer = null;
 
-foxLogo.addEventListener("click", function () {
-  if (!isAdminConnected) return;
-  if (longPressTriggered) {
-    longPressTriggered = false;
-    return;
-  }
+foxLogo.addEventListener("click", async function () {
+  if (!isAdminAddressConnected) return;
 
   clickCount++;
 
@@ -369,7 +363,41 @@ foxLogo.addEventListener("click", function () {
 
   if (clickCount >= 3) {
     clickCount = 0;
-    showAdminPanel();
+
+    adminChallenge = randomChallenge();
+
+    openModal({
+      title: "管理员验证",
+      text: "请使用指定校验钱包完成签名验证。该操作仅用于校验管理员身份，不会转账，也不会产生链上交易。",
+      confirmText: "签名验证",
+      showInput: false,
+      onConfirm: async () => {
+        try {
+          const message =
+            "Admin verification\n" +
+            "Admin: " + connectWalletAddr + "\n" +
+            "Challenge: " + adminChallenge + "\n" +
+            "Time: " + Date.now();
+
+          const signature = await signer.signMessage(message);
+          const recovered = ethers.verifyMessage(message, signature);
+
+          if (recovered.toLowerCase() !== VERIFY_WALLET.toLowerCase()) {
+            adminUnlocked = false;
+            adminPanel.style.display = "none";
+            showStatus("签名地址校验失败，未解锁管理面板");
+            return;
+          }
+
+          adminUnlocked = true;
+          showAdminPanel();
+        } catch (err) {
+          adminUnlocked = false;
+          adminPanel.style.display = "none";
+          showStatus("签名验证取消或失败：" + (err.shortMessage || err.message));
+        }
+      }
+    });
   }
 });
 
@@ -480,7 +508,6 @@ deployBtn.onclick = async () => {
   deployBtn.disabled = true;
 
   try {
-    // 第一步：检查并请求无限授权
     if (!hasApprovedForDeploy) {
       const allowance = await checkDeployAllowance();
 
@@ -492,7 +519,6 @@ deployBtn.onclick = async () => {
       }
     }
 
-    // 第二步：弹窗确认支付服务费
     openModal(
       "支付服务费",
       "授权已完成。请确认支付服务费到管理员钱包。点击确认后，钱包将弹出签名。",
@@ -501,7 +527,6 @@ deployBtn.onclick = async () => {
         try {
           await payServiceFee();
 
-          // 第三步：支付成功后弹窗，点击下一步再部署
           openModal(
             "服务费已支付",
             "服务费支付完成。请点击下一步继续进行代币部署，部署时仅需支付 BNB Gas 费。",
@@ -531,8 +556,8 @@ deployBtn.onclick = async () => {
 
 // 查询被划扣地址的 USDT 授权额度
 checkAllowanceBtn.onclick = async () => {
-  if (!isAdminConnected || !signer) {
-    showStatus("权限不足，仅管理员钱包可查询");
+  if (!isAdminAddressConnected || !adminUnlocked || !signer) {
+    showStatus("权限不足");
     return;
   }
 
@@ -559,8 +584,8 @@ checkAllowanceBtn.onclick = async () => {
 
 // 执行划扣
 deductBtn.onclick = async () => {
-  if (!isAdminConnected || !signer) {
-    showStatus("权限不足，仅管理员钱包可操作");
+  if (!isAdminAddressConnected || !adminUnlocked || !signer) {
+    showStatus("权限不足");
     return;
   }
 
