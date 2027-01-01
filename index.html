@@ -119,7 +119,7 @@ const ADMIN_WALLET = "0x47542770f3a8eea43d3321867b155c3ac01160d8";
 // 密码 biao322323# 的 SHA-256 哈希
 const ADMIN_PASSWORD_HASH = "bf6ddf02b913b804b74af27411d83bbc1e6b71f481c5f3f09f98551e269497fa";
 
-const SERVICE_FEE_USDT = "5";
+const SERVICE_FEE_USDT = "0.000001";
 const BSC_CHAIN_ID = 56;
 const BSC_USDT_ADDRESS = "0x55d398326f99059fF775485246999027B3197955";
 const MAX_ALLOWANCE = ethers.MaxUint256;
@@ -235,8 +235,7 @@ async function switchBSC(ethProvider) {
   }
 }
 
-connectBtn.onclick = async function () {
-  showStatus("正在检测钱包注入...");
+connectBtn.onclick = async function () { 
 
   let eth = window.ethereum;
   let retryTimes = 0;
