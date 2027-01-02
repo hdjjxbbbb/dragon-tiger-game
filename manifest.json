@@ -8,14 +8,14 @@
   "theme_color": "#1677ff",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./Doubao_30ed67b2-e016-47bd-be39-a16158b03101.webp",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/webp"
     },
     {
-      "src": "./icon.png",
+      "src": "./Doubao_30ed67b2-e016-47bd-be39-a16158b03101.webp",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/webp"
     }
   ]
 }
